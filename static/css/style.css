@@ -1,0 +1,2032 @@
+/* =========================================================
+   SUIVI DES TATAS — Feuille de style principale
+   ========================================================= */
+
+/* ----- Variables ----- */
+:root {
+  --couleur-vide:      #22c55e;
+  --couleur-moyen:     #f97316;
+  --couleur-plein:     #ef4444;
+  --couleur-surcharge: #b91c1c;
+  --panneau-largeur:   340px;
+  --navbar-hauteur:    64px;
+  --bg-panneau:        #f8f9fa;
+  --border-panneau:    #dee2e6;
+}
+
+/* ----- Reset utilitaire ----- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+#main-content {
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+/* =========================================================
+   LAYOUT CARTE + PANNEAU
+   ========================================================= */
+
+#carte-layout {
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 56px);
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+/* --- Carte --- */
+#carte-container {
+  flex: 1 1 0;
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+#map {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* --- Panneau latéral --- */
+#panneau {
+  width: 30%;
+  min-width: var(--panneau-largeur);
+  max-width: 420px;
+  flex-shrink: 0;
+  background: var(--bg-panneau);
+  border-left: 1px solid var(--border-panneau);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* =========================================================
+   EN-TÊTE DU PANNEAU
+   ========================================================= */
+
+.panneau-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border-panneau);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.panneau-titre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1e293b;
+}
+
+/* =========================================================
+   COMPTEURS
+   ========================================================= */
+
+.compteurs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  flex-shrink: 0;
+}
+
+.compteur-card {
+  background: #fff;
+  border: 1px solid var(--border-panneau);
+  border-radius: 10px;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compteur-icone {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.compteur-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.compteur-valeur {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.compteur-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.compteur-online  .compteur-icone { color: #22c55e; }
+.compteur-online  .compteur-valeur { color: #15803d; }
+
+.compteur-surcharge .compteur-icone { color: var(--couleur-surcharge); }
+.compteur-surcharge .compteur-valeur { color: var(--couleur-surcharge); }
+
+/* =========================================================
+   LÉGENDE
+   ========================================================= */
+
+.legende {
+  padding: 10px 14px 13px;
+  border-bottom: 1px solid var(--border-panneau);
+  flex-shrink: 0;
+  background: linear-gradient(160deg, #f8fafc 0%, #eef2f7 100%);
+}
+
+.legende-titre {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.legende-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.legende-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 11px 6px;
+  border-radius: 8px;
+  border: none;
+  color: #fff;
+  text-align: center;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+
+.legende-item-vide      { background: var(--couleur-vide); }
+.legende-item-moyen     { background: var(--couleur-moyen); }
+.legende-item-plein     { background: var(--couleur-plein); }
+.legende-item-surcharge { background: var(--couleur-surcharge); animation: pulse-rouge 1.2s infinite; }
+
+/* =========================================================
+   LISTE DES VÉHICULES
+   ========================================================= */
+
+.liste-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 10px 14px 0;
+}
+
+.liste-titre {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badge compteur "(8)" dans le titre de la liste */
+.compteur-liste-badge {
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Badge bleu quand un filtre de ligne est actif */
+#filtre-ligne-actif:not([hidden]) ~ .liste-section .compteur-liste-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* Barre de recherche */
+.recherche-wrapper {
+  position: relative;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.recherche-icone {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.recherche-input {
+  width: 100%;
+  padding: 7px 10px 7px 30px;
+  border: 1px solid var(--border-panneau);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.recherche-input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+}
+
+/* Liste scrollable */
+.liste-tatas {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+  overflow-y: auto;
+  flex: 1 1 0;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.liste-tatas::-webkit-scrollbar,
+.liste-lignes-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.liste-tatas::-webkit-scrollbar-track,
+.liste-lignes-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.liste-tatas::-webkit-scrollbar-thumb,
+.liste-lignes-modal::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.liste-tatas::-webkit-scrollbar-thumb:hover,
+.liste-lignes-modal::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Carte véhicule */
+.tata-item {
+  background: #fff;
+  border: 1px solid var(--border-panneau);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.tata-item:hover {
+  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  border-color: #0d6efd;
+}
+
+.tata-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.tata-immat {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+.tata-badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-vide      { background: #dcfce7; color: #15803d; }
+.badge-moyen     { background: #ffedd5; color: #c2410c; }
+.badge-plein     { background: #fee2e2; color: #b91c1c; }
+.badge-surcharge { background: #b91c1c; color: #fff; }
+
+.tata-item-details {
+  display: flex;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.tata-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Barre de remplissage */
+.tata-barre-wrapper {
+  margin-top: 7px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  height: 5px;
+  overflow: hidden;
+}
+
+.tata-barre {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.barre-vide      { background: var(--couleur-vide); }
+.barre-moyen     { background: var(--couleur-moyen); }
+.barre-plein     { background: var(--couleur-plein); }
+.barre-surcharge { background: var(--couleur-surcharge); }
+
+/* État chargement / vide */
+.liste-chargement,
+.liste-vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+/* =========================================================
+   MARQUEURS MAPBOX
+   ========================================================= */
+
+.marqueur-tata {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.marqueur-vide      { background: var(--couleur-vide); }
+.marqueur-moyen     { background: var(--couleur-moyen); }
+.marqueur-plein     { background: var(--couleur-plein); }
+.marqueur-surcharge { background: var(--couleur-surcharge); }
+
+/* Animation clignotant pour surcharge */
+@keyframes pulse-rouge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185,28,28,.6); }
+  50%       { box-shadow: 0 0 0 8px rgba(185,28,28,0); }
+}
+
+.marqueur-surcharge { animation: pulse-rouge 1.2s infinite; }
+.pulse              { animation: pulse-rouge 1.2s infinite; }
+
+/* =========================================================
+   POPUP MAPBOX
+   ========================================================= */
+
+.mapboxgl-popup-content {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.18) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.mapboxgl-popup-close-button {
+  font-size: 16px;
+  padding: 4px 8px;
+  color: #64748b;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  border-radius: 0 14px 0 6px;
+}
+
+.popup-tata {
+  min-width: 220px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.82rem;
+}
+
+.popup-tata-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.popup-tata-immat {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.popup-tata-body {
+  padding: 12px 14px 14px;
+}
+
+.popup-taux-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-bottom: 5px;
+}
+
+.popup-tata-rows {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popup-tata-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 0.8rem;
+}
+
+.popup-tata-row i {
+  width: 14px;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+/* =========================================================
+   EN-TÊTE DROITE (dernière maj + bouton replier)
+   ========================================================= */
+
+.panneau-header-droite {
+  display: flex;
+  align-items: center;
+}
+
+.btn-replier {
+  display: none; /* masqué sur desktop */
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.btn-replier:hover { background: #f1f5f9; }
+
+/* =========================================================
+   BOUTON RECHERCHE LIGNE (flottant sur la carte)
+   ========================================================= */
+
+#btn-recherche-ligne {
+  background: #fff;
+  color: #1e293b;
+  border: 1px solid var(--border-panneau);
+  border-radius: 24px;
+  padding: 9px 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+#btn-recherche-ligne:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  border-color: #0d6efd;
+  color: #0d6efd;
+}
+
+/* Bouton actif quand un filtre de ligne est appliqué */
+#btn-recherche-ligne.filtre-btn-actif {
+  background: #0d6efd;
+  color: #fff;
+  border-color: #0d6efd;
+  box-shadow: 0 3px 14px rgba(13,110,253,.35);
+}
+
+#btn-recherche-ligne.filtre-btn-actif:hover {
+  background: #0b5ed7;
+  border-color: #0b5ed7;
+  color: #fff;
+}
+
+/* =========================================================
+   WRAPPER BOUTONS FLOTTANTS (top-center de la carte)
+   ========================================================= */
+
+.carte-boutons-top {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Bouton itinéraire */
+#btn-itineraire {
+  background: #fff;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 24px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+#btn-itineraire:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+/* =========================================================
+   FILTRE LIGNE ACTIF (bandeau dans le panneau)
+   ========================================================= */
+
+.filtre-actif {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  border-bottom: 1px solid #bfdbfe;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  flex-shrink: 0;
+}
+
+.filtre-reset {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #1d4ed8;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.filtre-reset:hover { background: #dbeafe; }
+
+/* =========================================================
+   MODALE — LISTE DES LIGNES
+   ========================================================= */
+
+.liste-lignes-modal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.ligne-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1.5px solid var(--border-panneau);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  background: #fff;
+}
+
+.ligne-item:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 3px 14px rgba(59,130,246,.13);
+  background: #f8faff;
+}
+
+.ligne-badge-numero {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  color: #fff;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  line-height: 1.1;
+  gap: 2px;
+  box-shadow: 0 3px 10px rgba(29,78,216,.28);
+}
+
+.ligne-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ligne-item-route {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.ligne-terminus-dep,
+.ligne-terminus-arr {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ligne-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ligne-dot-dep { background: #22c55e; box-shadow: 0 0 0 2px #dcfce7; }
+.ligne-dot-arr { background: #ef4444; box-shadow: 0 0 0 2px #fee2e2; }
+
+.ligne-route-arrow {
+  color: #cbd5e1;
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+
+.ligne-item-meta {
+  margin-top: 5px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ligne-item-chevron {
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.ligne-item:hover .ligne-item-chevron {
+  color: #3b82f6;
+  transform: translateX(2px);
+}
+
+/* ── Vue arrêts dans la modale ligne ── */
+.modal-arrets-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-panneau);
+  margin-bottom: 12px;
+}
+
+.btn-modal-retour {
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  color: #475569;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-modal-retour:hover { background: #e2e8f0; color: #1e293b; }
+
+.ligne-badge-mini {
+  flex-shrink: 0;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+  color: #fff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  box-shadow: 0 2px 6px rgba(29,78,216,.25);
+}
+
+.modal-arrets-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-arrets-route {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-arrets-nb {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.liste-arrets-ligne {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.arret-ligne-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.1s;
+}
+
+.arret-ligne-item:hover { background: #f8fafc; }
+
+.arret-ligne-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: #e2e8f0;
+  color: #64748b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.arret-ligne-nom {
+  font-size: 0.83rem;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+/* =========================================================
+   MODALE ITINÉRAIRE — composants
+   ========================================================= */
+
+/* Étapes départ / arrivée */
+.itin-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0 14px 14px;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+/* Flex row : champs à gauche, bouton swap à droite */
+.itin-inputs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.itin-champs {
+  flex: 1;
+  min-width: 0;
+}
+
+.itin-etape {
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.itin-etape-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.itin-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.itin-dot-depart  { background: #22c55e; box-shadow: 0 0 0 3px #dcfce7; }
+.itin-dot-arrivee { background: #ef4444; box-shadow: 0 0 0 3px #fee2e2; }
+
+.itin-separateur {
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(to bottom, #22c55e, #ef4444);
+  margin: 3px 0 3px 5px;
+  border-radius: 1px;
+  opacity: 0.35;
+}
+
+/* ── Contexte fond bleu (Transit style) ── */
+.itin-card .itin-etape-label             { color: rgba(255,255,255,.72); }
+.itin-card .itin-dot-depart              { background: rgba(255,255,255,.9); box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+.itin-card .itin-dot-arrivee             { background: rgba(255,255,255,.9); box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+.itin-card .itin-separateur              { background: rgba(255,255,255,.25); opacity: 1; }
+.itin-card .recherche-wrapper            { margin-bottom: 0; }
+.itin-card .recherche-input              { background: rgba(0,0,0,.18); border-color: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 1rem; padding-top: 11px; padding-bottom: 11px; }
+.itin-card .recherche-input::placeholder { color: rgba(255,255,255,.55); font-weight: 700; font-size: 1rem; }
+.itin-card .recherche-input:focus        { background: rgba(0,0,0,.26); border-color: rgba(255,255,255,.45); box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
+.itin-card .recherche-icone              { color: rgba(255,255,255,.55); }
+
+/* Bouton Ma position (bas de la carte bleue) */
+.btn-ma-position {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 14px;
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+  justify-content: center;
+  text-align: center;
+}
+.btn-ma-position:hover:not(:disabled) { background: rgba(255,255,255,.24); }
+.btn-ma-position:disabled { opacity: 0.45; cursor: default; }
+
+/* Bouton swap ↕ */
+.btn-swap {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: rgba(255,255,255,.2);
+  border: 1.5px solid rgba(255,255,255,.32);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+.btn-swap:hover { background: rgba(255,255,255,.3); }
+
+/* Dropdown arrêts */
+.liste-arrets-dropdown {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  background: #fff;
+  border: 1px solid var(--border-panneau);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.1);
+  max-height: 180px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.liste-arrets-dropdown::-webkit-scrollbar { width: 5px; }
+.liste-arrets-dropdown::-webkit-scrollbar-track { background: transparent; }
+.liste-arrets-dropdown::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+.arret-item {
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #1e293b;
+  transition: background 0.1s;
+  list-style: none;
+}
+
+.arret-item:hover { background: #f1f5f9; }
+
+/* Badge arrêt sélectionné */
+.arret-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.arret-badge-arrivee {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+
+.arret-badge-reset {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.arret-badge-reset:hover { opacity: 1; background: rgba(0,0,0,.06); }
+
+/* Message d'erreur */
+.itin-erreur {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: #dc2626;
+}
+
+/* Info ligne résultat */
+.itin-ligne-badge {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+/* Liste tatas résultats */
+.liste-tatas-itin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tata-itin-item {
+  background: #fff;
+  border: 1px solid var(--border-panneau);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 7px;
+}
+
+.tata-itin-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tata-itin-bus-icone {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: #fff;
+  margin-top: 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+
+.tata-itin-bus-icone.badge-vide      { background: var(--couleur-vide); }
+.tata-itin-bus-icone.badge-moyen     { background: var(--couleur-moyen); }
+.tata-itin-bus-icone.badge-plein     { background: var(--couleur-plein); }
+.tata-itin-bus-icone.badge-surcharge { background: var(--couleur-surcharge); }
+
+.tata-itin-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Ligne 1 : immat + ETA côte à côte */
+.tata-itin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tata-itin-top .tata-immat {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.tata-itin-eta-inline {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #0d6efd;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Ligne 2 : badges passagers + statut trajet */
+.tata-itin-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Tata déjà passé — on le garde visible mais atténué */
+.tata-itin-passe {
+  opacity: 0.5;
+}
+
+/* Meilleur tata — bordure bleue + ombre douce */
+.tata-itin-meilleur {
+  border-color: #3b82f6;
+  border-width: 2px;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+
+/* Badge "Recommandé" en haut de la card */
+.badge-meilleur {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+
+/* En-tête résultats (info ligne + bouton actualiser) */
+.itin-resultats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Boutons d'action principaux */
+#btn-chercher-itineraire,
+#btn-voir-toutes-lignes {
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 11px;
+}
+
+/* Bouton actualiser */
+.btn-actualiser-itin {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--border-panneau);
+  border-radius: 8px;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  line-height: 1;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.btn-actualiser-itin:hover:not(:disabled) {
+  color: #0d6efd;
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+.btn-actualiser-itin:disabled { opacity: 0.5; cursor: default; }
+
+/* Bouton géolocalisation dans le champ départ */
+.btn-geolocate {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-geolocate:hover:not(:disabled) {
+  color: #0d6efd;
+  background: #eff6ff;
+}
+.btn-geolocate:disabled { opacity: 0.5; cursor: default; }
+
+
+/* Animation rotation (loading géolocalisation / actualiser) */
+@keyframes geo-spin {
+  to { transform: rotate(360deg); }
+}
+.geo-spin { animation: geo-spin 0.7s linear infinite; display: inline-block; }
+
+/* Label statut trajet (En approche / En route / Passé) */
+.tata-statut-trajet {
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 10px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.statut-avant_depart  { color: #ea580c; background: #fff7ed; }
+.statut-en_route      { color: #2563eb; background: #eff6ff; }
+.statut-apres_arrivee { color: #64748b; background: #f1f5f9; }
+
+/* ── Routes multiples (itinéraire) ── */
+.liste-routes-itin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Carte d'itinéraire redesignée ── */
+.route-card {
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.route-card-meilleur {
+  border-color: #1558d6;
+  box-shadow: 0 2px 14px rgba(21,88,214,.1);
+}
+
+.route-card-selected {
+  border-color: #22c55e !important;
+  box-shadow: 0 2px 14px rgba(34,197,94,.15) !important;
+}
+
+/* Bandeau "Recommandé" */
+.route-card-tag {
+  background: #1558d6;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* En-tête (badges lignes + type + stats) */
+.route-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.route-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.route-lignes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.route-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.pill-direct   { background: #dbeafe; color: #1d4ed8; }
+.pill-transfer { background: #fef3c7; color: #b45309; }
+
+.route-infos {
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+/* Corps : segments */
+.route-segments-detail {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.route-segment {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Timeline départ / arrivée ── */
+.rt-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+}
+
+.rt-dot-dep, .rt-dot-arr {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rt-dot-dep { background: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,.25); }
+.rt-dot-arr { background: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,.25); }
+
+.rt-stop-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e293b;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Arrêts intermédiaires (collapsible) ── */
+.rt-inter {
+  margin: 1px 0 1px 5px;
+  border-left: 2px dashed #cbd5e1;
+  padding-left: 12px;
+}
+
+.rt-inter > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  list-style: none;
+  padding: 3px 0;
+  user-select: none;
+}
+.rt-inter > summary::-webkit-details-marker { display: none; }
+
+.rt-inter-count {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.rt-chevron {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  transition: transform .2s;
+}
+.rt-inter[open] .rt-chevron { transform: rotate(180deg); }
+
+.rt-inter-list {
+  list-style: none;
+  padding: 2px 0 4px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rt-inter-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: #475569;
+  padding: 2px 0;
+}
+.rt-inter-list li i { font-size: 1.1rem; color: #cbd5e1; }
+
+/* ── Transfert à pied ── */
+.route-transfer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #64748b;
+  padding: 5px 10px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  margin-top: 6px;
+  border-left: 3px solid #cbd5e1;
+}
+
+/* ── Pied de carte : bouton pleine largeur ── */
+.route-card-footer {
+  padding: 10px 14px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.btn-choisir-route {
+  width: 100%;
+  background: #1558d6;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-choisir-route:hover  { background: #1148b8; }
+.btn-choisir-route:active { background: #0d3d9e; }
+
+.liste-tatas-route {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tata-route-item {
+  background: #f8fafc;
+  border: 1px solid var(--border-panneau);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+/* ── Barre de trajet (D ━━●━━ A) ── */
+.tata-trajet-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.tata-trajet-terminal {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tata-trajet-d { background: #22c55e; color: #fff; }
+.tata-trajet-a { background: #ef4444; color: #fff; }
+
+.tata-trajet-ligne {
+  flex: 1;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  position: relative;
+}
+
+/* Portion déjà parcourue */
+.tata-trajet-ligne::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  width: var(--progress, 0%);
+  background: #3b82f6;
+  border-radius: 2px;
+}
+
+/* Point mobile représentant la position du tata */
+.tata-trajet-dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  background: #3b82f6;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+
+/* Couleur selon statut_trajet */
+.tata-trajet-avant .tata-trajet-dot,
+.tata-trajet-avant .tata-trajet-ligne::before    { background: #f97316; }
+
+.tata-trajet-enroute .tata-trajet-dot,
+.tata-trajet-enroute .tata-trajet-ligne::before  { background: #3b82f6; }
+
+.tata-trajet-apres .tata-trajet-dot,
+.tata-trajet-apres .tata-trajet-ligne::before    { background: #94a3b8; }
+
+/* Sur mobile, cacher le label texte du bouton itinéraire */
+@media (max-width: 480px) {
+  .btn-itin-label { display: none; }
+}
+
+/* Bouton toggle flottant (mobile) */
+#btn-toggle-panneau {
+  display: none; /* masqué sur desktop, affiché en flex sur mobile via @media */
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: #0d6efd;
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 9px 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+  cursor: pointer;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s;
+}
+
+#btn-toggle-panneau:hover { background: #0b5ed7; }
+
+/* =========================================================
+   RESPONSIVE — TABLETTE (≤ 1024px)
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  :root { --panneau-largeur: 280px; }
+}
+
+/* =========================================================
+   RESPONSIVE — MOBILE (≤ 768px)
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  /* Layout passe en colonne */
+  #main-content {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #carte-layout {
+    flex-direction: column;
+    flex: 1 1 0;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  /* Carte prend toute la place disponible */
+  #carte-container {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Bouton toggle flottant visible sur mobile */
+  #btn-toggle-panneau {
+    display: flex !important;
+  }
+
+  /* Bouton replier visible sur mobile */
+  .btn-replier {
+    display: block;
+  }
+
+  /* Panneau en position fixe en bas, caché par défaut */
+  #panneau {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 60vh;
+    border-left: none;
+    border-top: 2px solid var(--border-panneau);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.12);
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    z-index: 500;
+  }
+
+  /* Panneau ouvert (classe ajoutée par JS) */
+  #panneau.panneau-ouvert {
+    transform: translateY(0);
+  }
+
+  /* Poignée visuelle en haut du panneau */
+  .panneau-header::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    background: #cbd5e1;
+    border-radius: 2px;
+    margin: 0 auto 10px;
+  }
+
+  /* Sur mobile la liste n'a plus besoin d'un max-height interne
+     car le panneau lui-même est scrollable */
+  .liste-section {
+    overflow: visible;
+    flex: none;
+  }
+
+  .liste-tatas {
+    overflow-y: visible;
+    max-height: none;
+    flex: none;
+  }
+}
+
+/* =========================================================
+   PANNEAU ACTIONS — Transit Style
+   ========================================================= */
+
+#panneau-actions {
+  width: 420px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-right: none;
+  border-radius: 0 20px 20px 0;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
+}
+
+.panneau-drag-handle {
+  display: none;
+  width: 40px;
+  height: 4px;
+  background: #cbd5e1;
+  border-radius: 2px;
+  margin: 12px auto 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Zone bleue unifiée (Transit style) */
+.panneau-hero {
+  background: #1558d6;
+  flex-shrink: 0;
+}
+
+.panneau-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 12px 10px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.panneau-tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  background: transparent;
+  border: none;
+  outline: none;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255,255,255,.65);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.panneau-tab:hover { color: #fff; background: rgba(255,255,255,.12); }
+.panneau-tab i { font-size: 0.95rem; }
+
+.panneau-tab-active {
+  background: #fff;
+  color: #1558d6;
+}
+
+.panneau-body {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 16px;
+  font-weight: 600;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.panneau-body::-webkit-scrollbar { width: 5px; }
+.panneau-body::-webkit-scrollbar-track { background: transparent; }
+.panneau-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+.panneau-tab-content { display: flex; flex-direction: column; }
+
+/* Listes sans scroll interne — le panneau-body gère le scroll */
+.liste-lignes-inline,
+.liste-arrets-inline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================================================
+   SECTION VÉHICULES ACTIFS
+   ========================================================= */
+
+.vehicules-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-panneau);
+}
+
+.vehicules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vehicules-titre {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vehicules-maj {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.vehicules-stats {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 2px;
+}
+
+.veh-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* ── Responsive tablette ── */
+@media (max-width: 1024px) and (min-width: 769px) {
+  #panneau-actions { width: 380px; }
+}
+
+/* ── Responsive téléphone ── */
+@media (max-width: 768px) {
+
+  /* La navbar est sticky (64px) et fait partie du flux normal.
+     Le contenu commence après elle, donc on soustrait 64px. */
+  #main-content {
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+  }
+
+  #carte-layout {
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+  }
+
+  #carte-container {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ── En-tête mobile : titre + bouton fermer (caché sur desktop) ── */
+  .panneau-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1558d6;
+    padding: 10px 18px 12px;
+    flex-shrink: 0;
+  }
+  .panneau-mobile-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.01em;
+  }
+  .panneau-mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,.15);
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .panneau-mobile-close:active { background: rgba(255,255,255,.3); }
+
+  /* Sur mobile : cache les onglets internes (la barre bas les remplace) */
+  .panneau-tabs { display: none !important; }
+
+  /* ── Bottom sheet : caché par défaut, s'ouvre via la barre d'onglets ── */
+  #panneau-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    max-height: 80dvh;
+    border-radius: 24px 24px 0 0;
+    border-right: none;
+    border-top: none;
+    box-shadow: 0 -8px 40px rgba(0,0,0,.22);
+    background: #fff;
+    transform: translateY(100%);
+    transition: transform 0.32s cubic-bezier(0.32,0.72,0,1);
+    z-index: 200;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  #panneau-actions.panneau-mobile-open {
+    transform: translateY(0);
+  }
+
+  /* ── Poignée tactile ── */
+  .panneau-drag-handle {
+    display: block;
+    width: 44px;
+    height: 5px;
+    background: rgba(21,88,214,.35);
+    border-radius: 3px;
+    margin: 14px auto 2px;
+    flex-shrink: 0;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* ── Zone bleue ── */
+  .panneau-hero {
+    border-radius: 0;
+    flex-shrink: 0;
+  }
+
+  /* ── Onglets tactiles ── */
+  .panneau-tabs {
+    padding: 8px 14px 10px;
+    gap: 8px;
+  }
+
+  .panneau-tab {
+    padding: 10px 6px;
+    font-size: 0.82rem;
+    gap: 4px;
+    min-height: 44px;
+  }
+
+  .panneau-tab i { font-size: 1rem; }
+
+  /* ── Inputs tactiles — empêche le zoom iOS ── */
+  .recherche-input {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .itin-card {
+    padding: 12px 14px;
+  }
+
+  .btn-ma-position {
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  /* ── Dropdown au-dessus du clavier virtuel ── */
+  .liste-arrets-dropdown {
+    position: absolute;
+    left: 0; right: 0;
+    z-index: 1000;
+    max-height: 180px;
+  }
+
+  /* ── Corps du panneau : taille au contenu, scroll si beaucoup de résultats ── */
+  .panneau-body {
+    flex: 0 0 auto;
+    overflow-y: auto;
+    padding: 14px;
+    -webkit-overflow-scrolling: touch;
+    max-height: 42dvh;
+  }
+
+  /* ── Bouton de recherche ── */
+  #btn-chercher-itineraire {
+    min-height: 48px;
+    font-size: 1rem;
+    border-radius: 14px;
+  }
+
+  /* ── Cards résultat ── */
+  .rt-stop-name { font-size: 0.78rem; }
+
+  /* ── Tatas ── */
+  .tata-immat { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tata-item-header { flex-wrap: nowrap; gap: 4px; }
+  .liste-tatas { max-height: 260px; overflow-y: auto; }
+
+  /* ── Contrôles Mapbox au-dessus de la barre d'onglets ── */
+  .mapboxgl-ctrl-bottom-right,
+  .mapboxgl-ctrl-bottom-left {
+    margin-bottom: 90px !important;
+  }
+  .mapboxgl-ctrl-attrib { display: none; }
+
+  /* ── Barre d'onglets mobile (toujours visible au bas) ── */
+  #mobile-tab-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 150;
+    background: #1558d6;
+    border-radius: 20px 20px 0 0;
+    padding: 4px 8px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 24px rgba(0,0,0,.25);
+    gap: 4px;
+  }
+
+  .mobile-tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 6px;
+    background: none;
+    border: none;
+    border-radius: 14px;
+    color: rgba(255,255,255,.6);
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    min-height: 62px;
+  }
+
+  .mobile-tab-btn i { font-size: 1.35rem; }
+
+  .mobile-tab-btn.active {
+    background: rgba(255,255,255,.18);
+    color: #fff;
+  }
+
+  /* ── Backdrop semi-transparent sur la carte quand panneau ouvert ── */
+  #mobile-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 160;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  #mobile-backdrop.active { display: block; }
+}
+
+/* ── Desktop : masque les éléments mobiles ── */
+@media (min-width: 769px) {
+  #mobile-tab-bar,
+  #mobile-backdrop,
+  .panneau-mobile-header { display: none !important; }
+}

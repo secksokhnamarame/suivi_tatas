@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion — Suivi des Tatas{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Bouton Home -->
+<a href="{% url 'home' %}" class="btn-home-corner">
+  <i class="bi bi-house-fill me-1"></i>Home
+</a>
+
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- ══ PANNEAU GAUCHE ══ -->
+    <div class="login-left">
+      <div class="login-logo-wrap">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" width="42" height="42">
+          <rect x="10" y="28" width="44" height="24" rx="5" fill="#fff"/>
+          <rect x="14" y="18" width="36" height="14" rx="5" fill="#fff"/>
+          <rect x="17" y="21" width="9" height="8" rx="2" fill="#0d6efd"/>
+          <rect x="29" y="21" width="9" height="8" rx="2" fill="#0d6efd"/>
+          <rect x="41" y="21" width="7" height="8" rx="2" fill="#0d6efd"/>
+          <circle cx="19" cy="52" r="6" fill="#0a3d91"/>
+          <circle cx="19" cy="52" r="3" fill="#fff"/>
+          <circle cx="45" cy="52" r="6" fill="#0a3d91"/>
+          <circle cx="45" cy="52" r="3" fill="#fff"/>
+        </svg>
+      </div>
+      <h2 class="login-brand-name">Suivi des Tatas</h2>
+      <p class="login-brand-sub">Système de Suivi Intelligent</p>
+      <ul class="login-features-list">
+        <li><i class="bi bi-cpu-fill"></i>Système intelligent et résilient</li>
+        <li><i class="bi bi-geo-alt-fill"></i>Suivi en temps réel</li>
+        <li><i class="bi bi-bell-fill"></i>Détection et alerte de surcharge</li>
+      </ul>
+    </div>
+
+    <!-- ══ PANNEAU DROIT ══ -->
+    <div class="login-right">
+
+      <!-- ─── ÉTAT 1 : Connexion ─── -->
+      <div id="state-login">
+        <h1 class="login-title">Connexion</h1>
+        <p class="login-sub">Accédez à votre tableau de bord</p>
+
+        <div class="alert-error" id="errorMsg">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span id="errorText">Identifiants incorrects.</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="username">
+            <i class="bi bi-envelope-fill me-1"></i>Email / Identifiant
+          </label>
+          <input type="text" class="form-control" id="username"
+            placeholder="Votre identifiant" autocomplete="username" autofocus>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="password">
+            <i class="bi bi-lock-fill me-1"></i>Mot de passe
+          </label>
+          <div class="position-relative">
+            <input type="password" class="form-control" id="password"
+              placeholder="Votre mot de passe" autocomplete="current-password">
+            <button type="button"
+              class="btn btn-link position-absolute top-50 end-0 translate-middle-y pe-3 text-secondary p-0"
+              id="togglePassword" aria-label="Afficher/masquer le mot de passe">
+              <i class="bi bi-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label class="login-remember">
+            <input type="checkbox" class="form-check-input me-1"> Se souvenir de moi
+          </label>
+          <a href="#" class="login-forgot" id="btnForgotPassword">Mot de passe oublié ?</a>
+        </div>
+
+        <button class="btn-login" id="loginBtn">
+          <span id="btnText">Se connecter</span>
+          <span id="btnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Connexion...
+          </span>
+        </button>
+
+      </div>
+
+      <!-- ─── ÉTAT 2 : Mot de passe oublié ─── -->
+      <div id="state-forgot" hidden>
+        <button class="btn-back" id="btnBackToLogin">
+          <i class="bi bi-arrow-left me-1"></i>Retour à la connexion
+        </button>
+        <h1 class="login-title mt-3">Mot de passe oublié</h1>
+        <p class="login-sub">Saisissez votre adresse email. Nous vous enverrons un lien de réinitialisation.</p>
+
+        <div class="alert-error" id="forgotError">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span id="forgotErrorText"></span>
+        </div>
+        <div class="alert-success" id="forgotSuccess">
+          <i class="bi bi-check-circle-fill"></i>
+          <span id="forgotSuccessText"></span>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="resetIdentifiant">
+            <i class="bi bi-envelope-fill me-1"></i>Adresse email
+          </label>
+          <input type="email" class="form-control" id="resetIdentifiant"
+            placeholder="ex: admin@example.com" autocomplete="email">
+        </div>
+
+        <button class="btn-login" id="btnEnvoyerReset">
+          <span id="resetBtnText"><i class="bi bi-send-fill me-2"></i>Envoyer le lien</span>
+          <span id="resetBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Envoi...
+          </span>
+        </button>
+      </div>
+
+      <!-- ─── ÉTAT 3 : Nouveau mot de passe ─── -->
+      <div id="state-reset" hidden>
+        <h1 class="login-title">Nouveau mot de passe</h1>
+        <p class="login-sub">Choisissez un mot de passe sécurisé d'au moins 8 caractères.</p>
+
+        <div class="alert-error" id="resetError">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span id="resetErrorText"></span>
+        </div>
+        <div class="alert-success" id="resetSuccess">
+          <i class="bi bi-check-circle-fill"></i>
+          <span id="resetSuccessText"></span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="newPassword">
+            <i class="bi bi-lock-fill me-1"></i>Nouveau mot de passe
+          </label>
+          <div class="position-relative">
+            <input type="password" class="form-control" id="newPassword"
+              placeholder="Au moins 8 caractères">
+            <button type="button"
+              class="btn btn-link position-absolute top-50 end-0 translate-middle-y pe-3 text-secondary p-0"
+              id="toggleNewPwd">
+              <i class="bi bi-eye" id="eyeNew"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="confirmPassword">
+            <i class="bi bi-lock-fill me-1"></i>Confirmer le mot de passe
+          </label>
+          <div class="position-relative">
+            <input type="password" class="form-control" id="confirmPassword"
+              placeholder="Répétez le mot de passe">
+            <button type="button"
+              class="btn btn-link position-absolute top-50 end-0 translate-middle-y pe-3 text-secondary p-0"
+              id="toggleConfirmPwd">
+              <i class="bi bi-eye" id="eyeConfirm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Indicateur de force -->
+        <div class="pwd-strength" id="pwdStrength">
+          <div class="pwd-strength-bar">
+            <div class="pwd-strength-fill" id="pwdStrengthFill"></div>
+          </div>
+          <span class="pwd-strength-label" id="pwdStrengthLabel"></span>
+        </div>
+
+        <button class="btn-login" id="btnConfirmerReset">
+          <span id="confirmBtnText"><i class="bi bi-check-lg me-2"></i>Confirmer le mot de passe</span>
+          <span id="confirmBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>Enregistrement...
+          </span>
+        </button>
+      </div>
+
+    </div><!-- fin login-right -->
+  </div><!-- fin login-card -->
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/login.js' %}"></script>
+{% endblock %}

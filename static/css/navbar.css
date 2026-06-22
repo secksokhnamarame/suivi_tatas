@@ -1,0 +1,191 @@
+/* ══════════════════════════════════════════
+   NAVBAR MODERNE
+══════════════════════════════════════════ */
+.main-navbar {
+  background: #1558d6;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 4px 24px rgba(21,88,214,.45);
+  padding: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+/* ── Brand ── */
+.navbar-brand-custom {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  text-decoration: none;
+}
+.brand-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, #0d6efd, #3b82f6);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(13,110,253,.45);
+  flex-shrink: 0;
+  transition: transform .2s, box-shadow .2s;
+}
+.navbar-brand-custom:hover .brand-icon {
+  transform: scale(1.08);
+  box-shadow: 0 6px 18px rgba(13,110,253,.6);
+}
+.brand-text {
+  display: flex; flex-direction: column; line-height: 1.1;
+}
+.brand-name {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #ffffff;
+  letter-spacing: -.01em;
+}
+.brand-sub {
+  font-family: 'Inter', sans-serif;
+  font-size: .68rem;
+  font-weight: 500;
+  color: #4ade80;
+  letter-spacing: .04em;
+  display: flex; align-items: center; gap: .3rem;
+}
+.brand-sub::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .5; transform: scale(.7); }
+}
+
+/* ── Badge EN DIRECT ── */
+.badge-live {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(74,222,128,.12);
+  border: 1px solid rgba(74,222,128,.3);
+  color: #4ade80;
+  font-family: 'Inter', sans-serif;
+  font-size: .68rem; font-weight: 700;
+  padding: .3rem .7rem;
+  border-radius: 99px;
+  letter-spacing: .06em;
+}
+.badge-live .dot {
+  width: 7px; height: 7px;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: pulse-green 1.5s infinite;
+}
+
+/* ── Nav links ── */
+.nav-link-custom {
+  display: flex; align-items: center; gap: .45rem;
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem; font-weight: 500;
+  color: rgba(255,255,255,.7) !important;
+  padding: .5rem .9rem !important;
+  border-radius: 10px;
+  transition: background .15s, color .15s, transform .1s;
+  text-decoration: none;
+}
+.nav-link-custom:hover {
+  background: rgba(255,255,255,.08);
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+.nav-link-custom i {
+  font-size: .95rem;
+  opacity: .8;
+}
+.nav-link-custom:hover i { opacity: 1; }
+
+/* ── Toggler mobile ── */
+.navbar-toggler-custom {
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  padding: .4rem .6rem;
+  background: transparent;
+}
+.navbar-toggler-custom .bar {
+  display: block;
+  width: 22px; height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  margin: 4px 0;
+  transition: .25s;
+}
+
+/* ── Divider vertical ── */
+.nav-divider {
+  width: 1px; height: 24px;
+  background: rgba(255,255,255,.12);
+  margin: 0 .25rem;
+}
+
+/* ── Bouton Mon espace — même base que nav-link-custom ── */
+.btn-nav-admin {
+  display: inline-flex; align-items: center; gap: .45rem;
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem; font-weight: 500;
+  color: rgba(255,255,255,.7) !important;
+  padding: .5rem .9rem;
+  border-radius: 99px;
+  border: none;
+  background: transparent;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.btn-nav-admin:hover {
+  background: rgba(255,255,255,.08);
+  color: #fff !important;
+}
+
+/* ── Style actif commun aux deux éléments ── */
+.nav-link-custom.nav-active,
+.btn-nav-admin.nav-active {
+  background: #fff !important;
+  color: #1558d6 !important;
+  font-weight: 700;
+  border-radius: 99px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+}
+
+/* ── Menu collapse mobile : recouvre la carte au lieu de la pousser ── */
+@media (max-width: 991px) {
+  .main-navbar {
+    position: sticky;
+    top: 0;
+  }
+  .main-navbar .navbar-collapse {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: #1558d6;
+    z-index: 1029;
+    padding: .5rem 1.25rem 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    border-top: 1px solid rgba(255,255,255,.1);
+  }
+  .main-navbar .navbar-collapse.show {
+    animation: slideDown .2s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .main-navbar .nav-link-custom,
+  .main-navbar .btn-nav-admin {
+    padding: .65rem .9rem !important;
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 2px;
+  }
+}

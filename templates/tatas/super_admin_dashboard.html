@@ -1,0 +1,587 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Super Admin — Suivi des Tatas{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/super-admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Backdrop sidebar mobile -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="sa-wrapper">
+
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sidebar">
+
+    <!-- Bouton fermeture (mobile uniquement) -->
+    <button class="sidebar-close-btn" id="btnSidebarClose" aria-label="Fermer le menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="sidebarUsername">Chargement…</div>
+      <div class="sidebar-user-role">
+        <i class="bi bi-shield-fill-check" style="font-size:.65rem"></i>Super Admin
+      </div>
+    </div>
+
+    <a href="#" class="sidebar-link active" data-section="overview">
+      <i class="bi bi-grid-1x2-fill"></i>Dashboard
+    </a>
+    <a href="#" class="sidebar-link" data-section="gies">
+      <i class="bi bi-diagram-3-fill"></i>Gestion des GIE
+    </a>
+    <a href="#" class="sidebar-link" data-section="admins">
+      <i class="bi bi-person-badge-fill"></i>Administrateurs GIE
+    </a>
+    <a href="#" class="sidebar-link" data-section="lignes">
+      <i class="bi bi-sign-turn-right-fill"></i>Lignes de transport
+    </a>
+    <a href="#" class="sidebar-link" data-section="flotte">
+      <i class="bi bi-bus-front-fill"></i>Flotte globale
+      <span class="badge-side orange d-none" id="badge-hors-ligne">0</span>
+    </a>
+    <a href="#" class="sidebar-link" data-section="alertes">
+      <i class="bi bi-bell-fill"></i>Alertes
+      <span class="badge-side d-none" id="badge-alertes">0</span>
+    </a>
+    <a href="#" class="sidebar-link" data-section="historique">
+      <i class="bi bi-clock-history"></i>Historique
+    </a>
+
+    <div class="sidebar-bottom">
+      <a href="{% url 'carte' %}" class="sidebar-link">
+        <i class="bi bi-map"></i>Voir la carte
+      </a>
+      <a href="#" class="sidebar-link text-danger" id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i>Déconnexion
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ══════ CONTENU PRINCIPAL ══════ -->
+  <main class="sa-main">
+
+    <!-- En-tête -->
+    <div class="sa-header">
+      <div>
+        <h4 id="welcomeTitle">Super Administrateur</h4>
+        <p id="welcomeSub">Supervision globale de la plateforme — tous les GIE</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge-superadmin d-none d-sm-inline-flex">
+          <i class="bi bi-shield-fill-check" style="font-size:.7rem"></i>SuperAdmin
+        </span>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="refreshBtn" title="Actualiser">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <!-- Bouton menu hamburger (mobile) -->
+        <button class="btn btn-sm btn-primary rounded-pill btn-menu-mobile" id="btnMenuMobile" title="Menu">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 1 — VUE D'ENSEMBLE
+    ══════════════════════════════════════ -->
+    <section id="section-overview">
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card purple">
+            <div class="stat-icon" style="background:#f3e8ff; color:#6f42c1;">
+              <i class="bi bi-diagram-3-fill"></i>
+            </div>
+            <div class="stat-value" id="statGies">—</div>
+            <div class="stat-label">GIE enregistrés</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e7f1ff; color:#0d6efd;">
+              <i class="bi bi-bus-front-fill"></i>
+            </div>
+            <div class="stat-value" id="statTatas">—</div>
+            <div class="stat-label">Tatas actifs</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card danger">
+            <div class="stat-icon" style="background:#fff5f5; color:#dc3545;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="stat-value" id="statAlertes">—</div>
+            <div class="stat-label">Alertes nouvelles</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card warning">
+            <div class="stat-icon" style="background:#fff8e7; color:#fd7e14;">
+              <i class="bi bi-wifi-off"></i>
+            </div>
+            <div class="stat-value" id="statHorsLigne">—</div>
+            <div class="stat-label">Tatas hors ligne</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini carte -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-map-fill text-primary me-2"></i>Position de la flotte</h5>
+          <small class="text-muted">Actualisation auto toutes les 30s</small>
+        </div>
+        <div id="mini-map"></div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 2 — GESTION DES GIE
+    ══════════════════════════════════════ -->
+    <section id="section-gies" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-diagram-3-fill me-2" style="color:#6f42c1;"></i>Gestion des GIE</h5>
+          <button class="btn btn-primary btn-sm rounded-pill" id="btnNouveauGIE">
+            <i class="bi bi-plus-circle me-1"></i>Nouveau GIE
+          </button>
+        </div>
+        <div class="section-card-body">
+          <div id="giesContainer">
+            <div class="sa-loading">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3 — ADMINISTRATEURS GIE
+    ══════════════════════════════════════ -->
+    <section id="section-admins" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-person-badge-fill text-primary me-2"></i>Administrateurs GIE</h5>
+          <button class="btn btn-primary btn-sm rounded-pill" id="btnNouvelAdmin">
+            <i class="bi bi-plus-circle me-1"></i>Nouvel administrateur
+          </button>
+        </div>
+        <div class="section-card-body">
+          <div id="adminsContainer">
+            <div class="sa-loading">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 4 — LIGNES DE TRANSPORT
+    ══════════════════════════════════════ -->
+    <section id="section-lignes" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-sign-turn-right-fill me-2" style="color:#6f42c1;"></i>Lignes de transport</h5>
+          <button class="btn btn-primary btn-sm rounded-pill" id="btnNouvelleLigne">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle ligne
+          </button>
+        </div>
+        <div class="section-card-body">
+          <div id="lignesContainer">
+            <div class="sa-loading">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 5 — FLOTTE GLOBALE
+    ══════════════════════════════════════ -->
+    <section id="section-flotte" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bus-front-fill text-primary me-2"></i>Supervision de la flotte</h5>
+          <span class="text-muted" style="font-size:.82rem;">Tatas actifs en temps réel</span>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreGieFlotte" style="max-width:200px;">
+            <option value="">Tous les GIE</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtreStatutFlotte" style="max-width:160px;">
+            <option value="">Tous les statuts</option>
+            <option value="vide">Vide</option>
+            <option value="moyen">Moyen</option>
+            <option value="plein">Plein</option>
+            <option value="surcharge">Surcharge</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnResetFlotte">
+            <i class="bi bi-x me-1"></i>Réinitialiser
+          </button>
+        </div>
+
+        <div id="flotteContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 6 — ALERTES
+    ══════════════════════════════════════ -->
+    <section id="section-alertes" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bell-fill text-danger me-2"></i>Alertes</h5>
+          <span class="badge bg-danger rounded-pill d-none" id="alertesCount"></span>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreTypeAlerte" style="max-width:180px;">
+            <option value="">Tous les types</option>
+            <option value="surcharge">Surcharge</option>
+            <option value="hors_ligne">Hors ligne</option>
+            <option value="reseau">Réseau</option>
+            <option value="capteur">Capteur</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtreStatutAlerte" style="max-width:180px;">
+            <option value="nouvelle">Nouvelles</option>
+            <option value="en_cours">En cours</option>
+            <option value="">Toutes</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnReloadAlertes">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+
+        <div id="alertesContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ HISTORIQUE ══ -->
+    <section id="section-historique" hidden>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-clock-history text-primary me-2"></i>Historique des données</h5>
+          <span class="badge bg-secondary rounded-pill d-none" id="histoSaCount"></span>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="histoSaGie" style="max-width:180px;">
+            <option value="">Tous les GIE</option>
+          </select>
+          <select class="form-select form-select-sm" id="histoSaTata" style="max-width:200px;">
+            <option value="">Sélectionner un tata</option>
+          </select>
+          <input type="date" class="form-control form-control-sm" id="histoSaDebut" style="max-width:155px;">
+          <input type="date" class="form-control form-control-sm" id="histoSaFin" style="max-width:155px;">
+          <button class="btn btn-sm btn-primary rounded-pill" id="btnChargerHistoSa">
+            <i class="bi bi-search me-1"></i>Rechercher
+          </button>
+          <button class="btn btn-sm btn-outline-success rounded-pill ms-auto" id="btnExportSaCSV">
+            <i class="bi bi-download me-1"></i>Exporter CSV
+          </button>
+        </div>
+
+        <div id="histoSaContainer">
+          <div class="sa-empty">
+            <i class="bi bi-clock-history fs-2 mb-2 d-block" style="color:#ced4da;"></i>
+            Sélectionnez un tata pour voir son historique.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Gestion des arrêts d'une Ligne
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalArrets" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalArretsTitle">Arrêts de la ligne</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+
+        <!-- Formulaire ajout arrêt -->
+        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid #f1f3f5;background:#f8f9fa;">
+          <div class="alert alert-danger alert-form d-none" id="arretFormError"></div>
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+              <label class="form-label mb-1" style="font-size:.82rem;font-weight:600;">Nom de l'arrêt</label>
+              <input type="text" class="form-control form-control-sm" id="arretNom" placeholder="ex: Liberté 6">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label mb-1" style="font-size:.82rem;font-weight:600;">Latitude</label>
+              <input type="number" step="any" class="form-control form-control-sm" id="arretLat" placeholder="ex: 14.7296">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label mb-1" style="font-size:.82rem;font-weight:600;">Longitude</label>
+              <input type="number" step="any" class="form-control form-control-sm" id="arretLng" placeholder="ex: -17.4571">
+            </div>
+            <div class="col-12 col-md-2 d-flex flex-column gap-1">
+              <button class="btn btn-success btn-sm w-100 rounded-pill" id="btnAjouterArret">
+                <span id="arretBtnText"><i class="bi bi-plus-circle me-1"></i>Ajouter</span>
+                <span id="arretBtnSpinner" class="d-none"><span class="spinner-border spinner-border-sm"></span></span>
+              </button>
+              <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill d-none" id="btnAnnulerEditArret">
+                <i class="bi bi-x me-1"></i>Annuler
+              </button>
+            </div>
+          </div>
+          <small class="text-muted mt-1 d-block" style="font-size:.75rem;">
+            <i class="bi bi-info-circle me-1"></i>Entrez les coordonnées GPS exactes (ex: depuis Google Maps → clic droit → "Quelles sont les coordonnées de cet endroit ?")
+          </small>
+        </div>
+
+        <!-- Liste des arrêts -->
+        <div id="arretsListeContainer" style="max-height:450px;overflow-y:auto;">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Créer / Modifier une Ligne
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalLigne" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalLigneTitle">Nouvelle ligne</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="ligneFormError"></div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Numéro de ligne <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="ligneNumero" placeholder="ex: 7" min="1">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Point de départ <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="ligneDepart" placeholder="ex: Petersen">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Point d'arrivée <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="ligneArrivee" placeholder="ex: Guédiawaye">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderLigne">
+          <span id="ligneBtnText"><i class="bi bi-check-circle me-1"></i>Créer la ligne</span>
+          <span id="ligneBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Créer / Modifier un AdminGIE
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalAdmin" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalAdminTitle">Nouvel administrateur GIE</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="adminFormError"></div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-control" id="adminFirstName" placeholder="Prénom">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" id="adminLastName" placeholder="Nom">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Identifiant <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="adminUsername" placeholder="ex: admin_gie_dakar">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="adminEmail" placeholder="email@exemple.com">
+          </div>
+          <div class="col-12">
+            <label class="form-label" id="adminPasswordLabel">Mot de passe <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="adminPassword" placeholder="Mot de passe sécurisé">
+            <small class="text-muted" id="adminPasswordHint"></small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderAdmin">
+          <span id="adminBtnText"><i class="bi bi-check-circle me-1"></i>Créer l'administrateur</span>
+          <span id="adminBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Créer / Modifier un GIE
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalGIE" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalGIETitle">Nouveau GIE</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="gieFormError"></div>
+        <div class="mb-3">
+          <label class="form-label">Nom du GIE <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="gieNom" placeholder="ex: GIE Dakar Dem Dikk">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Administrateur responsable <span class="text-danger">*</span></label>
+          <select class="form-select" id="gieAdmin">
+            <option value="">— Sélectionner un admin —</option>
+          </select>
+          <small class="text-muted">Seuls les admins sans GIE sont affichés.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderGIE">
+          <span id="gieBtnText"><i class="bi bi-check-circle me-1"></i>Créer le GIE</span>
+          <span id="gieBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Modifier un arrêt
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalEditArret" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Modifier l'arrêt</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="editArretError"></div>
+        <div class="mb-3">
+          <label class="form-label">Nom de l'arrêt <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="editArretNom" placeholder="ex: Liberté 6">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Latitude <span class="text-danger">*</span></label>
+          <input type="number" step="any" class="form-control" id="editArretLat" placeholder="ex: 14.7296">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Longitude <span class="text-danger">*</span></label>
+          <input type="number" step="any" class="form-control" id="editArretLng" placeholder="ex: -17.4571">
+        </div>
+        <small class="text-muted" style="font-size:.75rem;">
+          <i class="bi bi-info-circle me-1"></i>Coordonnées depuis Google Maps → clic droit → "Quelles sont les coordonnées ?"
+        </small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderEditArret">
+          <span id="editArretBtnText"><i class="bi bi-check-circle me-1"></i>Enregistrer</span>
+          <span id="editArretBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Confirmer suppression
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div class="w-100 text-center pt-2">
+          <div style="width:52px;height:52px;background:#fff5f5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.4rem;color:#dc3545;">
+            <i class="bi bi-trash3-fill"></i>
+          </div>
+          <h5 class="fw-bold mb-0" id="deleteTitle">Confirmer la suppression</h5>
+        </div>
+      </div>
+      <div class="modal-body text-center pb-0">
+        <p class="text-muted" id="deleteMessage" style="font-size:.9rem;"></p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center gap-2">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4" id="btnConfirmDelete">
+          <span id="deleteBtnText">Supprimer</span>
+          <span id="deleteBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{% static 'js/super-admin.js' %}?v=3"></script>
+{% endblock %}
+
+

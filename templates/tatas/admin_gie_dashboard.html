@@ -1,0 +1,497 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin GIE — Suivi des Tatas{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<!-- Backdrop sidebar mobile -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="sa-wrapper">
+
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sidebar">
+
+    <!-- Bouton fermeture (mobile uniquement) -->
+    <button class="sidebar-close-btn" id="btnSidebarClose" aria-label="Fermer le menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="sidebarUsername">Chargement…</div>
+      <div class="sidebar-user-gie" id="sidebarGie"></div>
+      <div class="sidebar-user-role gie">
+        <i class="bi bi-building" style="font-size:.65rem"></i>Admin GIE
+      </div>
+    </div>
+
+    <a href="#" class="sidebar-link active" data-section="overview">
+      <i class="bi bi-grid-1x2-fill"></i>Dashboard
+    </a>
+    <a href="#" class="sidebar-link" data-section="flotte">
+      <i class="bi bi-bus-front-fill"></i>Mes tatas
+      <span class="badge-side orange d-none" id="badge-hors-ligne">0</span>
+    </a>
+    <a href="#" class="sidebar-link" data-section="alertes">
+      <i class="bi bi-bell-fill"></i>Alertes
+      <span class="badge-side d-none" id="badge-alertes">0</span>
+    </a>
+    <a href="#" class="sidebar-link" data-section="proprietaires">
+      <i class="bi bi-people-fill"></i>Propriétaires
+    </a>
+    <a href="#" class="sidebar-link" data-section="gestion-flotte">
+      <i class="bi bi-tools"></i>Gestion flotte
+    </a>
+    <a href="#" class="sidebar-link" data-section="historique">
+      <i class="bi bi-clock-history"></i>Historique
+    </a>
+
+    <div class="sidebar-bottom">
+      <a href="{% url 'carte' %}" class="sidebar-link">
+        <i class="bi bi-map"></i>Voir la carte
+      </a>
+      <a href="#" class="sidebar-link text-danger" id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i>Déconnexion
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ══════ CONTENU PRINCIPAL ══════ -->
+  <main class="sa-main">
+
+    <!-- En-tête -->
+    <div class="sa-header">
+      <div>
+        <h4 id="welcomeTitle">Mon GIE</h4>
+        <p id="welcomeSub">Gestion de votre flotte et de vos propriétaires</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge-admingie d-none d-sm-inline-flex">
+          <i class="bi bi-building" style="font-size:.7rem"></i>Admin GIE
+        </span>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="refreshBtn" title="Actualiser">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <!-- Bouton menu hamburger (mobile) -->
+        <button class="btn btn-sm btn-primary rounded-pill btn-menu-mobile" id="btnMenuMobile" title="Menu">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 1 — VUE D'ENSEMBLE
+    ══════════════════════════════════════ -->
+    <section id="section-overview">
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card success">
+            <div class="stat-icon" style="background:#d1fae5; color:#198754;">
+              <i class="bi bi-bus-front-fill"></i>
+            </div>
+            <div class="stat-value" id="statTatas">—</div>
+            <div class="stat-label">Tatas actifs</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card danger">
+            <div class="stat-icon" style="background:#fff5f5; color:#dc3545;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div class="stat-value" id="statSurcharges">—</div>
+            <div class="stat-label">Surcharges actives</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card warning">
+            <div class="stat-icon" style="background:#fff8e7; color:#fd7e14;">
+              <i class="bi bi-bell-fill"></i>
+            </div>
+            <div class="stat-value" id="statAlertes">—</div>
+            <div class="stat-label">Alertes nouvelles</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#f0f4ff; color:#6c757d;">
+              <i class="bi bi-wifi-off"></i>
+            </div>
+            <div class="stat-value" id="statHorsLigne">—</div>
+            <div class="stat-label">Tatas hors ligne</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique passagers/heure -->
+      <div class="section-card mb-4">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bar-chart-fill text-primary me-2"></i>Fréquentation par heure</h5>
+          <small class="text-muted">Aujourd'hui — données de mon GIE</small>
+        </div>
+        <div style="padding:1rem 1.5rem;">
+          <canvas id="chartPassagers" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- Mini carte -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-map-fill text-primary me-2"></i>Position de ma flotte</h5>
+          <small class="text-muted">Actualisation auto toutes les 30s</small>
+        </div>
+        <div id="mini-map"></div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 2 — MES TATAS (lecture)
+    ══════════════════════════════════════ -->
+    <section id="section-flotte" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bus-front-fill text-primary me-2"></i>Mes tatas en service</h5>
+          <small class="text-muted">Temps réel</small>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreStatutFlotte" style="max-width:160px;">
+            <option value="">Tous les statuts</option>
+            <option value="vide">Vide</option>
+            <option value="moyen">Moyen</option>
+            <option value="plein">Plein</option>
+            <option value="surcharge">Surcharge</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnResetFlotte">
+            <i class="bi bi-x me-1"></i>Réinitialiser
+          </button>
+          <button class="btn btn-sm btn-outline-primary rounded-pill ms-auto" id="btnReloadFlotte">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+
+        <div id="flotteContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3 — ALERTES
+    ══════════════════════════════════════ -->
+    <section id="section-alertes" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bell-fill text-danger me-2"></i>Alertes de mon GIE</h5>
+          <span class="badge bg-danger rounded-pill d-none" id="alertesCount"></span>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreTypeAlerte" style="max-width:180px;">
+            <option value="">Tous les types</option>
+            <option value="surcharge">Surcharge</option>
+            <option value="hors_ligne">Hors ligne</option>
+            <option value="reseau">Réseau</option>
+            <option value="capteur">Capteur</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtreStatutAlerte" style="max-width:180px;">
+            <option value="nouvelle">Nouvelles</option>
+            <option value="en_cours">En cours</option>
+            <option value="">Toutes</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnReloadAlertes">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+
+        <div id="alertesContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 4 — MES PROPRIÉTAIRES
+    ══════════════════════════════════════ -->
+    <section id="section-proprietaires" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-people-fill text-primary me-2"></i>Mes propriétaires</h5>
+          <button class="btn btn-primary btn-sm rounded-pill" id="btnNouveauProprio">
+            <i class="bi bi-plus-circle me-1"></i>Nouveau propriétaire
+          </button>
+        </div>
+        <div id="proprietairesContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 5 — GESTION FLOTTE (CRUD)
+    ══════════════════════════════════════ -->
+    <section id="section-gestion-flotte" hidden>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-tools me-2" style="color:#0d6efd;"></i>Gestion de la flotte</h5>
+          <button class="btn btn-primary btn-sm rounded-pill" id="btnNouveauTata">
+            <i class="bi bi-plus-circle me-1"></i>Nouveau tata
+          </button>
+        </div>
+        <div id="gestionFlotteContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 6 — HISTORIQUE
+    ══════════════════════════════════════ -->
+    <section id="section-historique" hidden>
+
+      <div class="section-card mb-4">
+        <div class="section-card-header">
+          <h5><i class="bi bi-clock-history text-primary me-2"></i>Historique des données</h5>
+        </div>
+
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreHistoTata" style="max-width:200px;">
+            <option value="">Sélectionner un tata</option>
+          </select>
+          <input type="date" class="form-control form-control-sm" id="filtreHistoDebut" style="max-width:160px;">
+          <input type="date" class="form-control form-control-sm" id="filtreHistoFin" style="max-width:160px;">
+          <button class="btn btn-sm btn-primary rounded-pill" id="btnChargerHistorique">
+            <i class="bi bi-search me-1"></i>Charger
+          </button>
+          <button class="btn btn-sm btn-outline-success rounded-pill ms-auto" id="btnExportCSV">
+            <i class="bi bi-download me-1"></i>Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Carte replay -->
+      <div id="historique-map"></div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-table me-2 text-muted"></i>Données enregistrées</h5>
+          <span class="text-muted" style="font-size:.82rem;" id="histoCount"></span>
+        </div>
+        <div id="historiqueContainer">
+          <div class="sa-empty">
+            <i class="bi bi-search fs-2 mb-2 d-block text-muted"></i>
+            Sélectionnez un tata pour voir son historique.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Traiter alerte (avec note)
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalTraiterAlerte" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Traiter l'alerte</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info alert-form mb-3" id="alerteTraiterInfo"></div>
+        <div class="mb-3">
+          <label class="form-label">Note de traitement (optionnel)</label>
+          <textarea class="form-control" id="alerteNote" rows="3" placeholder="Décrivez l'action prise…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-success rounded-pill" id="btnConfirmTraiter">
+          <span id="traiterBtnText"><i class="bi bi-check-circle me-1"></i>Marquer traitée</span>
+          <span id="traiterBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Créer / Modifier propriétaire
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalProprio" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalProprioTitle">Nouveau propriétaire</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="proprioFormError"></div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-control" id="proprioFirstName" placeholder="Prénom">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" id="proprioLastName" placeholder="Nom">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Identifiant <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="proprioUsername" placeholder="ex: proprio_diallo">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="proprioEmail" placeholder="email@exemple.com">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-control" id="proprioTel" placeholder="77 000 00 00">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Adresse</label>
+            <input type="text" class="form-control" id="proprioAdresse" placeholder="Dakar, Plateau">
+          </div>
+          <div class="col-12">
+            <label class="form-label" id="proprioPasswordLabel">Mot de passe <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="proprioPassword" placeholder="Mot de passe">
+            <small class="text-muted" id="proprioPasswordHint"></small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderProprio">
+          <span id="proprioBtnText"><i class="bi bi-check-circle me-1"></i>Créer le propriétaire</span>
+          <span id="proprioBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Créer / Modifier tata
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalTata" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalTataTitle">Nouveau tata</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger alert-form d-none" id="tataFormError"></div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Identifiant tata <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="tataId" placeholder="ex: TATA-04">
+            <small class="text-muted" id="tataIdHint"></small>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Immatriculation <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="tataImmat" placeholder="ex: DK-1234-AB">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Capacité max <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="tataCap" placeholder="50" min="1" max="200">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Statut</label>
+            <select class="form-select" id="tataStatut">
+              <option value="actif">Actif</option>
+              <option value="inactif">Inactif</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Propriétaire <span class="text-danger">*</span></label>
+            <select class="form-select" id="tataProprio">
+              <option value="">— Sélectionner un propriétaire —</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Ligne <span class="text-danger">*</span></label>
+            <select class="form-select" id="tataLigne">
+              <option value="">— Sélectionner une ligne —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary rounded-pill" id="btnSauvegarderTata">
+          <span id="tataBtnText"><i class="bi bi-check-circle me-1"></i>Créer le tata</span>
+          <span id="tataBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>En cours…
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL — Confirmer suppression
+══════════════════════════════════════ -->
+<div class="modal fade" id="modalDelete" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div class="w-100 text-center pt-2">
+          <div style="width:52px;height:52px;background:#fff5f5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.4rem;color:#dc3545;">
+            <i class="bi bi-trash3-fill"></i>
+          </div>
+          <h5 class="fw-bold mb-0" id="deleteTitle">Confirmer la suppression</h5>
+        </div>
+      </div>
+      <div class="modal-body text-center pb-0">
+        <p class="text-muted" id="deleteMessage" style="font-size:.9rem;"></p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center gap-2">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4" id="btnConfirmDelete">
+          <span id="deleteBtnText">Supprimer</span>
+          <span id="deleteBtnSpinner" class="d-none">
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/admin-gie.js' %}?v=2"></script>
+{% endblock %}
+

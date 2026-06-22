@@ -1,0 +1,264 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Suivi des Tatas — Dakar en temps réel{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════
+     SECTION HERO
+══════════════════════════════════════ -->
+<section class="hero">
+  <div class="dot-grid"></div>
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+  <div class="glow-3"></div>
+
+  <div class="container px-4">
+    <div class="row align-items-center gy-5">
+
+      <!-- Gauche : texte + search -->
+      <div class="col-lg-6">
+
+        <div class="hero-badge">
+          <span class="dot-live"></span>PLATEFORME EN TEMPS RÉEL
+        </div>
+
+        <h1 class="hero-title">
+          Suivez vos Tatas<br>
+          <span class="accent">en temps réel</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Consultez la position, le niveau de remplissage et les alertes
+          de tous les tatas de Dakar — directement depuis votre navigateur.
+        </p>
+
+        <!-- Barre de recherche -->
+        <div class="search-card">
+          <div class="search-label"><i class="bi bi-search me-1"></i>Rechercher une ligne ou un arrêt</div>
+          <form action="{% url 'carte' %}" method="GET" class="search-row">
+            <input class="search-input" type="text" name="q"
+              placeholder="Ex : Liberté 6 → Petersen…">
+            <button class="search-btn" type="submit">
+              <i class="bi bi-arrow-right-circle-fill"></i>Chercher
+            </button>
+          </form>
+        </div>
+
+        <!-- CTAs -->
+        <div class="hero-ctas">
+          <a href="{% url 'carte' %}" class="cta-primary">
+            <i class="bi bi-map-fill"></i>Voir la carte
+          </a>
+        </div>
+
+        <!-- Stats temps réel -->
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <div class="hero-stat-icon"><i class="bi bi-bus-front-fill"></i></div>
+            <div>
+              <div class="hero-stat-val" id="stat-tatas">{{ nb_tatas }}</div>
+              <div class="hero-stat-lbl">Tatas actifs</div>
+            </div>
+          </div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-icon"><i class="bi bi-signpost-2-fill"></i></div>
+            <div>
+              <div class="hero-stat-val" id="stat-lignes">{{ nb_lignes }}</div>
+              <div class="hero-stat-lbl">Lignes</div>
+            </div>
+          </div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div>
+              <div class="hero-stat-val" id="stat-arrets">{{ nb_arrets }}</div>
+              <div class="hero-stat-lbl">Arrêts</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Droite : carte mockup tatas -->
+      <div class="col-lg-5 offset-lg-1 d-none d-lg-block">
+        <div class="bus-card">
+          <div class="bus-card-header">
+            <div class="bus-card-title"><i class="bi bi-bus-front-fill me-2" style="color:#60a5fa;"></i>Flotte en circulation</div>
+            <div class="bus-card-live"><span class="dot"></span>EN DIRECT</div>
+          </div>
+
+          <div id="bus-card-body">
+            <div class="bus-row">
+              <div class="bus-icon-box green"><i class="bi bi-bus-front-fill"></i></div>
+              <div class="bus-info">
+                <div class="bus-id">TATA-001</div>
+                <div class="bus-line">Liberté 6 → Petersen</div>
+              </div>
+              <div class="bus-fill">
+                <div class="fill-bar-wrap">
+                  <div class="fill-bar" style="width:42%; background:#4ade80;"></div>
+                </div>
+                <div class="fill-pct">42%</div>
+              </div>
+            </div>
+
+            <div class="bus-row">
+              <div class="bus-icon-box yellow"><i class="bi bi-bus-front-fill"></i></div>
+              <div class="bus-info">
+                <div class="bus-id">TATA-003</div>
+                <div class="bus-line">Parcelles → Plateau</div>
+              </div>
+              <div class="bus-fill">
+                <div class="fill-bar-wrap">
+                  <div class="fill-bar" style="width:78%; background:#facc15;"></div>
+                </div>
+                <div class="fill-pct">78%</div>
+              </div>
+            </div>
+
+            <div class="bus-row">
+              <div class="bus-icon-box red"><i class="bi bi-bus-front-fill"></i></div>
+              <div class="bus-info">
+                <div class="bus-id">TATA-005</div>
+                <div class="bus-line">Grand Yoff → Dakar</div>
+              </div>
+              <div class="bus-fill">
+                <div class="fill-bar-wrap">
+                  <div class="fill-bar" style="width:100%; background:#f87171;"></div>
+                </div>
+                <div class="fill-pct" style="color:#f87171;">Surcharge</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini footer carte -->
+          <div style="margin-top:1rem; padding-top:.85rem; border-top:1px solid rgba(255,255,255,.08);
+                      display:flex; align-items:center; justify-content:space-between;">
+            <span id="bus-card-time" style="font-family:'Inter';font-size:.72rem;color:rgba(255,255,255,.4);">
+              Chargement…
+            </span>
+            <a href="{% url 'carte' %}" style="font-family:'Inter';font-size:.75rem;font-weight:600;
+                color:#60a5fa;text-decoration:none; display:flex;align-items:center;gap:.3rem;">
+              Voir la carte complète <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Vague de séparation -->
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#f8fafc"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION FONCTIONNALITÉS
+══════════════════════════════════════ -->
+<section class="features-section">
+  <div class="container px-4">
+
+    <div class="row mb-5 align-items-end">
+      <div class="col-lg-6">
+        <div class="section-eyebrow">Fonctionnalités</div>
+        <h2 class="section-title">Tout ce dont vous avez besoin<br>pour suivre la flotte</h2>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <p class="section-sub">
+          Une plateforme complète pour les GIE, les administrateurs et les usagers —
+          des données ESP32 à la carte interactive.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon blue"><i class="bi bi-map-fill"></i></div>
+          <div class="feature-title">Carte interactive</div>
+          <div class="feature-desc">Visualisez en temps réel la position de chaque tata sur une carte Mapbox précise.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon green"><i class="bi bi-people-fill"></i></div>
+          <div class="feature-title">Niveau de remplissage</div>
+          <div class="feature-desc">Capteurs ESP32 embarqués — vide, moyen, plein ou surcharge mis à jour en continu.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon orange"><i class="bi bi-bell-fill"></i></div>
+          <div class="feature-title">Alertes intelligentes</div>
+          <div class="feature-desc">Détection automatique des surcharges, pannes réseau et anomalies capteur.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon purple"><i class="bi bi-shield-fill-check"></i></div>
+          <div class="feature-title">Gestion multi-GIE</div>
+          <div class="feature-desc">Super admin et admin GIE avec rôles séparés, JWT sécurisé et tableaux de bord dédiés.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION CTA FINAL
+══════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="glow-1"></div>
+  <div class="container px-4 text-center position-relative" style="z-index:2;">
+    <div class="section-eyebrow" style="color:#4ade80;">Prêt à commencer ?</div>
+    <h2 class="cta-section-title">Accédez à la plateforme<br>maintenant</h2>
+    <p class="cta-section-sub">
+      Connectez-vous à votre espace d'administration ou explorez
+      directement la carte des tatas en circulation.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{% url 'carte' %}" class="cta-primary" style="font-size:1rem; padding:.85rem 2rem;">
+        <i class="bi bi-map-fill"></i>Ouvrir la carte
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container px-4">
+    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+      <div>
+        <div class="footer-brand">
+          <i class="bi bi-bus-front-fill me-2" style="color:#3b82f6;"></i>Suivi des Tatas
+        </div>
+        <div class="mt-1">Plateforme de suivi intelligent — Dakar, Sénégal</div>
+      </div>
+      <div class="d-flex gap-4">
+        <a href="{% url 'carte' %}"><i class="bi bi-map me-1"></i>Carte</a>
+      </div>
+      <div>© 2025 UADB · L3 SRT</div>
+    </div>
+  </div>
+</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}
+

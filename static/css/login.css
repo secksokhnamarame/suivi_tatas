@@ -1,0 +1,304 @@
+/* ── Masquer la navbar sur la page login ── */
+.main-navbar { display: none !important; }
+
+/* ── Fond pleine page ── */
+#main-content {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3ff;
+  padding: 1.5rem;
+  position: relative;
+}
+
+/* ── Bouton Home coin supérieur gauche ── */
+.btn-home-corner {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  background: #fff;
+  border: 1.5px solid #dee2e6;
+  border-radius: 8px;
+  padding: .45rem .9rem;
+  font-size: .83rem;
+  font-weight: 600;
+  color: #495057;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  z-index: 100;
+  transition: box-shadow .15s, color .15s;
+}
+.btn-home-corner:hover { box-shadow: 0 4px 14px rgba(0,0,0,.13); color: #212529; }
+
+/* ── Wrapper centrage ── */
+.login-wrapper {
+  width: 100%;
+  max-width: 860px;
+}
+
+/* ── Card deux panneaux ── */
+.login-card {
+  display: flex;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 48px rgba(0,0,0,.13);
+}
+
+/* ══════════════════════════
+   PANNEAU GAUCHE (vert)
+══════════════════════════ */
+.login-left {
+  background: linear-gradient(155deg, #3b82f6 0%, #0d6efd 100%);
+  color: #fff;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 42%;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.login-logo-wrap {
+  width: 88px;
+  height: 88px;
+  background: rgba(255,255,255,.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.4rem;
+}
+
+.login-brand-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin-bottom: .3rem;
+  letter-spacing: -.3px;
+}
+
+.login-brand-sub {
+  font-size: .82rem;
+  opacity: .82;
+  margin-bottom: 2.2rem;
+  line-height: 1.4;
+}
+
+.login-features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  text-align: left;
+}
+.login-features-list li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .84rem;
+  opacity: .92;
+  margin-bottom: .7rem;
+  font-weight: 500;
+}
+.login-features-list li i { font-size: .78rem; opacity: .75; flex-shrink: 0; }
+
+/* ══════════════════════════
+   PANNEAU DROIT (blanc)
+══════════════════════════ */
+.login-right {
+  background: #fff;
+  padding: 3rem 2.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin-bottom: .3rem;
+}
+
+.login-sub {
+  color: #6c757d;
+  font-size: .88rem;
+  margin-bottom: 1.8rem;
+}
+
+/* ── Champs ── */
+.form-label {
+  font-weight: 600;
+  font-size: .84rem;
+  color: #495057;
+  margin-bottom: .35rem;
+}
+.form-label i { color: #0d6efd; }
+
+.form-control {
+  border-radius: 8px;
+  padding: .65rem 1rem;
+  border: 1.5px solid #dee2e6;
+  font-size: .9rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+.form-control:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13,110,253,.13);
+  outline: none;
+}
+
+/* ── Se souvenir + Oublié ── */
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.3rem;
+  font-size: .84rem;
+}
+.login-remember {
+  display: flex;
+  align-items: center;
+  color: #495057;
+  cursor: pointer;
+  user-select: none;
+}
+.login-remember .form-check-input {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #0d6efd;
+
+}
+.login-forgot { color: #0d6efd; text-decoration: none; font-weight: 500; }
+.login-forgot:hover { text-decoration: underline; }
+
+/* ── Bouton Se connecter ── */
+.btn-login {
+  width: 100%;
+  padding: .8rem;
+  background: #0d6efd;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: .98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  margin-bottom: .9rem;
+}
+.btn-login:hover { background: #0a58ca; }
+.btn-login:active { transform: scale(.99); }
+
+/* ── Texte "Pas de compte" ── */
+.login-register-hint {
+  text-align: center;
+  font-size: .83rem;
+  color: #6c757d;
+  margin-bottom: .8rem;
+}
+.login-register-hint a { color: #0d6efd; text-decoration: none; font-weight: 600; }
+.login-register-hint a:hover { text-decoration: underline; }
+
+/* ── Bouton Voir la carte (outlined) ── */
+.btn-carte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: .7rem;
+  border: 1.5px solid #0d6efd;
+  border-radius: 8px;
+  color: #0d6efd;
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.btn-carte:hover { background: #0d6efd; color: #fff; }
+
+/* ── Message d'erreur ── */
+.alert-error {
+  background: #fff5f5;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: .65rem .9rem;
+  color: #842029;
+  font-size: .85rem;
+  margin-bottom: 1rem;
+  display: none;
+  gap: .5rem;
+}
+.alert-error.show { display: flex; align-items: center; }
+
+/* ── Bouton retour ── */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: #0d6efd;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.btn-back:hover { opacity: .7; }
+
+/* ── Message succès ── */
+.alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: .65rem .9rem;
+  color: #166534;
+  font-size: .85rem;
+  margin-bottom: 1rem;
+  display: none;
+  gap: .5rem;
+}
+.alert-success.show { display: flex; align-items: center; }
+.alert-success i { color: #16a34a; flex-shrink: 0; }
+
+/* ── Indicateur de force ── */
+.pwd-strength {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1.1rem;
+}
+.pwd-strength-bar {
+  flex: 1;
+  height: 4px;
+  background: #e9ecef;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.pwd-strength-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  transition: width .3s, background .3s;
+}
+.pwd-strength-label {
+  font-size: .75rem;
+  font-weight: 600;
+  min-width: 52px;
+  text-align: right;
+  color: #6c757d;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .login-card { flex-direction: column; }
+  .login-left { width: 100%; padding: 2.2rem 1.5rem; }
+  .login-right { padding: 2rem 1.5rem; }
+  .login-title { font-size: 1.35rem; }
+}

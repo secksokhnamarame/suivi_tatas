@@ -1,0 +1,230 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon Espace — Suivi des Tatas{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/proprietaire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<!-- Topbar mobile -->
+<div class="sa-topbar-mobile">
+  <button class="btn-hamburger" id="btnMenuMobile">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </button>
+  <span style="font-weight:700;font-size:.95rem;color:#212529;">Mon Espace</span>
+</div>
+
+<div class="sa-wrapper">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="sidebar-user-name" id="sidebarUsername">Propriétaire</div>
+        <button class="btn-sidebar-close btn btn-sm btn-light" id="btnSidebarClose">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="sidebar-user-role">
+        <i class="bi bi-person-fill" style="font-size:.65rem"></i>Propriétaire
+      </div>
+      <div class="sidebar-user-gie" id="sidebarGie"></div>
+    </div>
+
+    <a href="#" class="sidebar-link active" data-section="overview">
+      <i class="bi bi-grid-1x2-fill"></i>Dashboard
+    </a>
+    <a href="#" class="sidebar-link" data-section="tatas">
+      <i class="bi bi-bus-front-fill"></i>Mes Tatas
+    </a>
+    <a href="#" class="sidebar-link" data-section="alertes">
+      <i class="bi bi-bell-fill"></i>Alertes
+      <span class="badge-side d-none" id="badge-alertes">0</span>
+    </a>
+    <a href="#" class="sidebar-link" data-section="historique">
+      <i class="bi bi-clock-history"></i>Historique
+    </a>
+
+    <div class="sidebar-bottom">
+      <a href="{% url 'carte' %}" class="sidebar-link">
+        <i class="bi bi-map"></i>Voir la carte
+      </a>
+      <a href="#" class="sidebar-link text-danger" id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i>Déconnexion
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══ CONTENU ══ -->
+  <main class="sa-main">
+
+    <!-- En-tête -->
+    <div class="sa-header">
+      <div>
+        <h4 id="welcomeTitle">Mon espace</h4>
+        <p id="welcomeSub">Suivi de ma flotte en temps réel</p>
+      </div>
+      <button class="btn btn-sm btn-outline-primary rounded-pill" id="refreshBtn">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+      </button>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <section id="section-overview">
+
+      <div class="sa-stats-grid">
+        <div class="sa-stat-card">
+          <div class="sa-stat-icon" style="background:linear-gradient(135deg,#0d6efd,#3b82f6);">
+            <i class="bi bi-bus-front-fill"></i>
+          </div>
+          <div class="sa-stat-body">
+            <div class="sa-stat-value" id="statTatasTotal">—</div>
+            <div class="sa-stat-label">Mes tatas</div>
+          </div>
+        </div>
+        <div class="sa-stat-card">
+          <div class="sa-stat-icon" style="background:linear-gradient(135deg,#198754,#20c997);">
+            <i class="bi bi-geo-fill"></i>
+          </div>
+          <div class="sa-stat-body">
+            <div class="sa-stat-value" id="statTatasActifs">—</div>
+            <div class="sa-stat-label">En circulation</div>
+          </div>
+        </div>
+        <div class="sa-stat-card">
+          <div class="sa-stat-icon" style="background:linear-gradient(135deg,#dc3545,#f97316);">
+            <i class="bi bi-bell-fill"></i>
+          </div>
+          <div class="sa-stat-body">
+            <div class="sa-stat-value" id="statAlertes">—</div>
+            <div class="sa-stat-label">Alertes actives</div>
+          </div>
+        </div>
+        <div class="sa-stat-card">
+          <div class="sa-stat-icon" style="background:linear-gradient(135deg,#fd7e14,#ffc107);">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="sa-stat-body">
+            <div class="sa-stat-value" id="statTaux">—</div>
+            <div class="sa-stat-label">Taux moyen remplissage</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bus-front-fill text-primary me-2"></i>Mes tatas en temps réel</h5>
+          <span class="badge bg-primary rounded-pill d-none" id="overviewTataCount"></span>
+        </div>
+        <div id="overviewTatasContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ MES TATAS ══ -->
+    <section id="section-tatas" hidden>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bus-front-fill text-primary me-2"></i>Ma flotte</h5>
+          <span class="badge bg-primary rounded-pill d-none" id="tatasCount"></span>
+        </div>
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreStatutTata" style="max-width:180px;">
+            <option value="">Tous les statuts</option>
+            <option value="actif">En circulation</option>
+            <option value="inactif">À l'arrêt</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtreRemplissage" style="max-width:180px;">
+            <option value="">Tous les remplissages</option>
+            <option value="libre">Libre</option>
+            <option value="moyen">Moyen</option>
+            <option value="plein">Plein</option>
+            <option value="surcharge">Surcharge</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnResetFiltreTatas">
+            <i class="bi bi-x-lg me-1"></i>Réinitialiser
+          </button>
+        </div>
+        <div id="tatasContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ ALERTES ══ -->
+    <section id="section-alertes" hidden>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-bell-fill text-danger me-2"></i>Alertes</h5>
+          <span class="badge bg-danger rounded-pill d-none" id="alertesCount"></span>
+        </div>
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreTypeAlerte" style="max-width:180px;">
+            <option value="">Tous les types</option>
+            <option value="surcharge">Surcharge</option>
+            <option value="hors_ligne">Hors ligne</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtreStatutAlerte" style="max-width:180px;">
+            <option value="nouvelle">Nouvelles</option>
+            <option value="en_cours">En cours</option>
+            <option value="">Toutes</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnReloadAlertes">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+        <div id="alertesContainer">
+          <div class="sa-loading">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Chargement…
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ HISTORIQUE ══ -->
+    <section id="section-historique" hidden>
+      <div class="section-card">
+        <div class="section-card-header">
+          <h5><i class="bi bi-clock-history text-primary me-2"></i>Historique des données</h5>
+          <span class="badge bg-secondary rounded-pill d-none" id="histoCount"></span>
+        </div>
+        <div class="filtres-bar">
+          <select class="form-select form-select-sm" id="filtreHistoTata" style="max-width:220px;">
+            <option value="">— Sélectionner un tata —</option>
+          </select>
+          <input type="date" class="form-control form-control-sm" id="filtreHistoDebut" style="max-width:155px;">
+          <input type="date" class="form-control form-control-sm" id="filtreHistoFin" style="max-width:155px;">
+          <button class="btn btn-sm btn-primary rounded-pill" id="btnChargerHistorique">
+            <i class="bi bi-search me-1"></i>Rechercher
+          </button>
+          <button class="btn btn-sm btn-outline-success rounded-pill ms-auto" id="btnExportCSV">
+            <i class="bi bi-download me-1"></i>Exporter CSV
+          </button>
+        </div>
+        <div id="historiqueContainer">
+          <div class="sa-empty">
+            <i class="bi bi-clock-history fs-2 mb-2 d-block" style="color:#ced4da;"></i>
+            Sélectionnez un tata pour voir son historique.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/proprietaire.js' %}"></script>
+{% endblock %}
+

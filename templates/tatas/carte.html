@@ -1,0 +1,250 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Carte — Suivi des Tatas{% endblock %}
+{% block nav_carte %}active{% endblock %}
+
+{% block content %}
+<div id="carte-layout">
+
+  <!-- ===== PANNEAU ACTIONS (Transit-style) ===== -->
+  <div id="panneau-actions">
+
+    <!-- Poignée drag (mobile) -->
+    <div class="panneau-drag-handle" id="panneau-handle"></div>
+
+    <!-- ── En-tête mobile (remplace les onglets sur petit écran) ── -->
+    <div class="panneau-mobile-header" id="panneau-mobile-header">
+      <span class="panneau-mobile-title" id="panneau-mobile-title">Mon trajet</span>
+      <button class="panneau-mobile-close" id="btn-close-mobile-sheet" type="button" aria-label="Fermer">
+        <i class="bi bi-chevron-down"></i>
+      </button>
+    </div>
+
+    <!-- ── Zone bleue unifiée (onglets + formulaire) ── -->
+    <div class="panneau-hero">
+
+      <div class="panneau-tabs">
+        <button class="panneau-tab panneau-tab-active" data-tab="trajet">
+          <i class="bi bi-signpost-split"></i>
+          <span>Mon trajet</span>
+        </button>
+        <button class="panneau-tab" data-tab="lignes">
+          <i class="bi bi-bus-front-fill"></i>
+          <span>Lignes</span>
+        </button>
+        <button class="panneau-tab" data-tab="proches">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>Près de moi</span>
+        </button>
+      </div>
+
+      <!-- Formulaire (masqué sur onglet Lignes) -->
+      <div id="itin-form-zone">
+        <div class="itin-card">
+          <div class="itin-inputs-row">
+            <div class="itin-champs">
+              <div class="itin-etape">
+                <div id="itin-depart-input" class="recherche-wrapper">
+                  <i class="bi bi-circle-fill recherche-icone" style="color:#4ade80;font-size:.6rem"></i>
+                  <input id="filtre-arret-depart" type="text" class="recherche-input"
+                         placeholder="Départ" autocomplete="off">
+                </div>
+                <ul id="liste-arrets-depart" class="liste-arrets-dropdown" hidden></ul>
+                <div id="badge-depart" class="arret-badge" hidden>
+                  <i class="bi bi-circle-fill" style="color:#22c55e;font-size:.6rem"></i>
+                  <span id="badge-depart-nom">—</span>
+                  <button id="btn-reset-depart" class="arret-badge-reset" aria-label="Changer le départ">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="itin-separateur"></div>
+
+              <div class="itin-etape">
+                <div id="itin-arrivee-input" class="recherche-wrapper">
+                  <i class="bi bi-geo-alt-fill recherche-icone" style="color:#f87171;font-size:.9rem"></i>
+                  <input id="filtre-arret-arrivee" type="text" class="recherche-input"
+                         placeholder="Arrivée" autocomplete="off">
+                </div>
+                <ul id="liste-arrets-arrivee" class="liste-arrets-dropdown" hidden></ul>
+                <div id="badge-arrivee" class="arret-badge arret-badge-arrivee" hidden>
+                  <i class="bi bi-geo-alt-fill" style="color:#ef4444;font-size:.85rem"></i>
+                  <span id="badge-arrivee-nom">—</span>
+                  <button id="btn-reset-arrivee" class="arret-badge-reset" aria-label="Changer l'arrivée">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-swap" id="btn-swap" type="button" title="Inverser départ et arrivée">
+              <i class="bi bi-arrow-down-up"></i>
+            </button>
+          </div>
+
+          <button id="btn-geolocate" class="btn-ma-position" type="button">
+            <i class="bi bi-crosshair"></i>
+            <span>Ma position</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Zone recherche lignes (visible sur onglet Lignes) -->
+      <div id="lignes-form-zone" hidden>
+        <div class="itin-card">
+          <div class="recherche-wrapper">
+            <i class="bi bi-bus-front-fill recherche-icone" style="color:rgba(255,255,255,.6);font-size:.85rem"></i>
+            <input id="filtre-modal-ligne" type="text" class="recherche-input"
+                   placeholder="Ligne, départ ou arrivée…" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Zone blanche scrollable ── -->
+    <div class="panneau-body">
+
+      <!-- ══ ONGLET TRAJET ══ -->
+      <div id="tab-trajet" class="panneau-tab-content">
+
+        <div id="filtre-ligne-actif" class="filtre-actif mb-3" hidden>
+          <i class="bi bi-signpost-2 me-1"></i>
+          <span id="filtre-ligne-label">—</span>
+          <button id="btn-reset-filtre" class="filtre-reset" aria-label="Supprimer le filtre">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div id="itin-erreur" class="itin-erreur" hidden></div>
+
+        <button id="btn-chercher-itineraire" class="btn btn-primary w-100 mt-2" disabled>
+          <i class="bi bi-search me-2"></i>Trouver les tatas
+        </button>
+
+        <div id="itin-resultats" class="mt-3" hidden>
+          <div class="itin-resultats-header">
+            <span id="itin-nb-routes" style="font-size:0.82rem;font-weight:600;color:#475569"></span>
+            <button id="btn-actualiser-itin" class="btn-actualiser-itin" type="button"
+                    title="Actualiser les résultats">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+          <div id="liste-routes-itin" class="liste-routes-itin mt-2"></div>
+        </div>
+
+
+      </div>
+      <!-- FIN ONGLET TRAJET -->
+
+      <!-- ══ ONGLET LIGNES ══ -->
+      <div id="tab-lignes" class="panneau-tab-content" hidden>
+
+        <div id="modal-vue-lignes">
+          <ul id="liste-lignes-modal" class="liste-lignes-inline">
+            <li class="liste-chargement">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              Chargement des lignes…
+            </li>
+          </ul>
+          <button id="btn-voir-toutes-lignes" class="btn btn-primary btn-sm w-100 mt-2" style="font-weight:600">
+            <i class="bi bi-grid me-1"></i>Voir toutes les lignes
+          </button>
+        </div>
+
+        <div id="modal-vue-arrets" hidden>
+          <div class="modal-arrets-header">
+            <button id="btn-modal-retour" class="btn-modal-retour" type="button" title="Retour">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <div class="ligne-badge-mini" id="modal-arrets-badge">—</div>
+            <div class="modal-arrets-info">
+              <div id="modal-arrets-route" class="modal-arrets-route">—</div>
+              <div id="modal-arrets-nb" class="modal-arrets-nb"></div>
+            </div>
+          </div>
+          <ul id="liste-arrets-ligne" class="liste-arrets-inline"></ul>
+          <button id="btn-modal-filtrer" class="btn btn-primary w-100 mt-3" type="button">
+            <i class="bi bi-funnel me-2"></i>Filtrer sur cette ligne
+          </button>
+        </div>
+
+      </div>
+      <!-- FIN ONGLET LIGNES -->
+
+      <!-- ══ ONGLET PRÈS DE MOI ══ -->
+      <div id="tab-proches" class="panneau-tab-content" hidden>
+
+        <div id="proches-intro">
+          <p style="font-size:.84rem;color:#64748b;margin:.25rem 0 .75rem;">
+            Détectez votre position pour voir les bus qui desservent l'arrêt le plus proche de vous.
+          </p>
+          <button id="btn-trouver-proches" class="btn btn-primary w-100" style="border-radius:12px;font-weight:700;">
+            <i class="bi bi-geo-alt-fill me-2"></i>Trouver les bus près de moi
+          </button>
+        </div>
+
+        <div id="proches-loading" hidden style="text-align:center;padding:2rem 0;">
+          <div class="spinner-border text-primary mb-2" style="width:2rem;height:2rem;"></div>
+          <p style="font-size:.84rem;color:#64748b;margin:0;">Détection de votre position…</p>
+        </div>
+
+        <div id="proches-resultats" hidden>
+          <div id="proches-arret-info" style="margin-bottom:.875rem;"></div>
+          <div id="proches-liste-buses"></div>
+          <button id="btn-retry-proches" class="btn btn-sm btn-outline-secondary w-100 mt-2" style="border-radius:10px;">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+          </button>
+        </div>
+
+        <div id="proches-erreur" class="alert alert-warning mt-3" hidden style="border-radius:10px;font-size:.84rem;"></div>
+
+      </div>
+      <!-- FIN ONGLET PRÈS DE MOI -->
+
+    </div>
+  </div>
+  <!-- FIN PANNEAU ACTIONS -->
+
+  <!-- ===== CARTE ===== -->
+  <div id="carte-container">
+    <div id="map"></div>
+  </div>
+
+</div>
+
+<!-- ===== BARRE D'ONGLETS MOBILE (toujours visible au bas) ===== -->
+<nav id="mobile-tab-bar">
+  <button class="mobile-tab-btn" data-tab="trajet" type="button">
+    <i class="bi bi-signpost-split"></i>
+    <span>Mon trajet</span>
+  </button>
+  <button class="mobile-tab-btn" data-tab="lignes" type="button">
+    <i class="bi bi-bus-front-fill"></i>
+    <span>Lignes</span>
+  </button>
+  <button class="mobile-tab-btn" data-tab="proches" type="button">
+    <i class="bi bi-geo-alt-fill"></i>
+    <span>Près de moi</span>
+  </button>
+</nav>
+<div id="mobile-backdrop"></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.TATAS_INITIAUX = {{ tatas_initiaux_json|safe }};
+
+  const API_TATAS_URL      = "{% url 'liste_tatas' %}";
+  const API_LIGNES_URL     = "{% url 'liste_lignes' %}";
+  const API_ARRETS_URL     = "{% url 'liste_arrets' %}";
+  const API_ARRET_ETA_BASE = "/api/arrets/";
+  const API_ITINERAIRE_URL = "{% url 'itineraire' %}";
+</script>
+<script src="{% static 'js/carte-panneau.js' %}?v=5"></script>
+<script src="{% static 'js/carte.js' %}?v=7"></script>
+{% endblock %}
+

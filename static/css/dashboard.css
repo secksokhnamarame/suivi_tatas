@@ -1,0 +1,387 @@
+/* =============================================================
+   SUIVI DES TATAS — Styles partagés des dashboards
+   (Super Admin & Admin GIE)
+   ============================================================= */
+
+/* ── Reset layout (les dashboards défilent, contrairement à la carte) ── */
+#main-content {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* ── WRAPPER ── */
+.sa-wrapper {
+  min-height: calc(100vh - 56px);
+  display: flex;
+  background: #f8f9fa;
+}
+
+/* =============================================================
+   SIDEBAR
+   ============================================================= */
+
+.sidebar {
+  width: 240px;
+  background: #fff;
+  border-right: 1px solid #e9ecef;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar-user {
+  padding: 1.25rem 1.25rem .75rem;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.sidebar-user-name  { font-weight: 700; font-size: .95rem; color: #212529; }
+.sidebar-user-gie   { font-size: .78rem; color: #6c757d; margin-top: .2rem; }
+
+/* Badge de rôle — variante par défaut (super_admin : violet → bleu) */
+.sidebar-user-role {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: linear-gradient(135deg, #6f42c1, #0d6efd);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  padding: .2rem .6rem;
+  border-radius: 99px;
+  margin-top: .35rem;
+}
+
+/* Variante admin_gie : bleu → vert */
+.sidebar-user-role.gie {
+  background: linear-gradient(135deg, #0d6efd, #198754);
+}
+
+.sidebar-section {
+  padding: .5rem 1rem .25rem;
+  font-size: .7rem;
+  font-weight: 700;
+  color: #adb5bd;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: .75rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .6rem 1.25rem;
+  color: #495057;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 500;
+  border-radius: 8px;
+  margin: 1px .5rem;
+  transition: background .12s, color .12s;
+  position: relative;
+}
+
+.sidebar-link:hover          { background: #f1f3f5; color: #0d6efd; }
+.sidebar-link.active         { background: #e7f1ff; color: #0d6efd; font-weight: 700; }
+
+.sidebar-link .badge-side {
+  margin-left: auto;
+  background: #dc3545;
+  color: #fff;
+  font-size: .68rem;
+  padding: .15rem .45rem;
+  border-radius: 99px;
+  min-width: 18px;
+  text-align: center;
+}
+.sidebar-link .badge-side.orange { background: #fd7e14; }
+
+.sidebar-bottom {
+  border-top: 1px solid #e9ecef;
+  margin-top: auto;
+  padding-bottom: .5rem;
+}
+
+/* =============================================================
+   CONTENU PRINCIPAL
+   ============================================================= */
+
+.sa-main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 1.75rem 2rem;
+  min-width: 0;
+}
+
+/* =============================================================
+   EN-TÊTE DE PAGE
+   ============================================================= */
+
+.sa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+.sa-header h4 { font-weight: 800; margin: 0; font-size: 1.4rem; }
+.sa-header p  { color: #6c757d; margin: .2rem 0 0; font-size: .85rem; }
+
+/* Badges de rôle dans l'en-tête */
+.badge-superadmin,
+.badge-admingie {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: .35rem .85rem;
+  border-radius: 99px;
+}
+.badge-superadmin { background: linear-gradient(135deg, #6f42c1, #0d6efd); }
+.badge-admingie   { background: linear-gradient(135deg, #0d6efd, #198754); }
+
+/* =============================================================
+   CARTES DE STATISTIQUES
+   ============================================================= */
+
+.stat-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #e9ecef;
+  height: 100%;
+}
+
+.stat-card .stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: .75rem;
+}
+
+.stat-card .stat-value { font-size: 2rem; font-weight: 800; line-height: 1; color: #212529; }
+.stat-card .stat-label { font-size: .8rem; color: #6c757d; margin-top: .25rem; }
+
+.stat-card.danger .stat-value  { color: #dc3545; }
+.stat-card.warning .stat-value { color: #fd7e14; }
+.stat-card.success .stat-value { color: #198754; }
+.stat-card.purple .stat-value  { color: #6f42c1; }
+
+/* =============================================================
+   CARTES DE SECTIONS
+   ============================================================= */
+
+.section-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e9ecef;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.section-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f1f3f5;
+}
+.section-card-header h5 { font-weight: 700; margin: 0; font-size: 1rem; }
+.section-card-body      { padding: 0; }
+
+/* =============================================================
+   TABLEAU
+   ============================================================= */
+
+.sa-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+
+.sa-table th {
+  background: #f8f9fa;
+  padding: .75rem 1rem;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 1px solid #e9ecef;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sa-table td             { padding: .75rem 1rem; border-bottom: 1px solid #f8f9fa; vertical-align: middle; }
+.sa-table tr:last-child td { border-bottom: none; }
+.sa-table tr:hover td    { background: #f8f9fa; }
+
+/* =============================================================
+   BADGES DE STATUT
+   ============================================================= */
+
+.badge-statut {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .25rem .65rem;
+  border-radius: 99px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.badge-statut.actif     { background: #d1fae5; color: #065f46; }
+.badge-statut.inactif   { background: #f3f4f6; color: #6b7280; }
+.badge-statut.surcharge { background: #fee2e2; color: #991b1b; }
+.badge-statut.plein     { background: #ffedd5; color: #9a3412; }
+.badge-statut.moyen     { background: #fef9c3; color: #713f12; }
+.badge-statut.vide      { background: #d1fae5; color: #065f46; }
+
+.badge-alerte { padding: .2rem .55rem; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+.badge-alerte.surcharge  { background: #fee2e2; color: #991b1b; }
+.badge-alerte.hors_ligne { background: #f3f4f6; color: #374151; }
+.badge-alerte.reseau     { background: #dbeafe; color: #1e40af; }
+.badge-alerte.capteur    { background: #fef9c3; color: #713f12; }
+.badge-alerte.nouvelle   { background: #fee2e2; color: #991b1b; }
+.badge-alerte.en_cours   { background: #fef9c3; color: #713f12; }
+.badge-alerte.traitee    { background: #d1fae5; color: #065f46; }
+
+/* =============================================================
+   CARTES
+   ============================================================= */
+
+#mini-map       { height: 320px; border-radius: 0 0 16px 16px; }
+#historique-map { height: 320px; border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; }
+
+/* =============================================================
+   ÉTATS VIDE / CHARGEMENT
+   ============================================================= */
+
+.sa-empty   { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
+.sa-loading { text-align: center; padding: 2rem; color: #9ca3af; }
+
+/* =============================================================
+   MODALS ET FORMULAIRES
+   ============================================================= */
+
+.modal-header { border-bottom: 1px solid #e9ecef; }
+.modal-footer { border-top:    1px solid #e9ecef; }
+
+.form-label { font-weight: 600; font-size: .88rem; color: #374151; }
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1.5px solid #e5e7eb;
+  font-size: .9rem;
+  padding: .55rem .9rem;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, .12);
+}
+
+/* Focus violet pour le super admin */
+.sa-wrapper--superadmin .form-control:focus,
+.sa-wrapper--superadmin .form-select:focus {
+  border-color: #6f42c1;
+  box-shadow: 0 0 0 3px rgba(111, 66, 193, .12);
+}
+
+.alert-form { border-radius: 10px; font-size: .88rem; padding: .65rem 1rem; }
+
+/* =============================================================
+   BARRE DE FILTRES
+   ============================================================= */
+
+.filtres-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: .85rem 1.5rem;
+  border-bottom: 1px solid #f1f3f5;
+}
+.filtres-bar .form-select,
+.filtres-bar .form-control { min-width: 160px; width: auto; }
+
+/* =============================================================
+   BARRE DE PROGRESSION (admin_gie — flotte & historique)
+   ============================================================= */
+
+.prog-bar {
+  width: 64px;
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 99px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+.prog-bar-fill { height: 100%; border-radius: 99px; }
+
+/* ── BOUTON MENU MOBILE ── */
+.btn-menu-mobile { display: none; }
+
+/* ── BACKDROP MOBILE ── */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 1040;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.sidebar-backdrop.active { display: block; }
+
+/* ── BOUTON FERMETURE SIDEBAR (mobile) ── */
+.sidebar-close-btn {
+  display: none;
+  position: absolute;
+  top: .6rem;
+  right: .75rem;
+  background: #f1f3f5;
+  border: none;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #495057;
+  font-size: 1rem;
+  line-height: 1;
+  z-index: 1;
+  transition: background .12s;
+}
+.sidebar-close-btn:hover { background: #e9ecef; }
+
+/* =============================================================
+   RESPONSIVE
+   ============================================================= */
+
+@media (max-width: 768px) {
+  .btn-menu-mobile { display: flex !important; }
+  .sidebar-close-btn { display: flex; }
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform .3s cubic-bezier(.32,.72,0,1);
+    z-index: 1045;
+    top: 0;
+    box-shadow: 4px 0 30px rgba(0,0,0,.25);
+    width: 270px;
+  }
+  .sidebar.sidebar-open { transform: translateX(0); }
+  .sa-main { margin-left: 0; padding: 1rem; }
+  .sa-header { flex-wrap: wrap; gap: .6rem; }
+  .sa-header > div:first-child { flex: 1; min-width: 0; }
+  .section-card-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .filtres-bar { flex-direction: column; align-items: flex-start; }
+  .filtres-bar .form-select,
+  .filtres-bar .form-control { width: 100% !important; max-width: 100% !important; }
+  .sa-table th, .sa-table td { padding: .6rem .7rem; font-size: .82rem; }
+}
